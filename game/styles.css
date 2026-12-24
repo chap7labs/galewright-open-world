@@ -1,0 +1,560 @@
+:root {
+  --parchment: rgba(244, 232, 206, 0.93);
+  --parchment-solid: #f4e8ce;
+  --ink: #2b1e14;
+  --muted: #5c4632;
+  --brass: #b8842e;
+  --fast: #c96810;
+  --lee: #254f73;
+  --crimson: #b63b32;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #d8c7a8;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.parchment-panel {
+  pointer-events: auto;
+  background: var(--parchment);
+  border: 2px solid var(--brass);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(43, 30, 20, 0.24);
+  color: var(--ink);
+}
+
+.hidden { display: none !important; }
+
+/* Top-left compact title + authoritative wind readout */
+#hud-top-left {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 9px 13px;
+  min-width: 280px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.mode-pill {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--brass);
+  color: #fff9eb;
+}
+
+.mode-pill.foot { background: var(--crimson); }
+
+.wind-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.wind-kt {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.wind-status {
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #fff9eb;
+  background: var(--muted);
+}
+
+.wind-status.fast_lane { background: var(--fast); }
+.wind-status.lee_zone { background: var(--lee); }
+
+.region-name {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.budget-line {
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+/* Top-right 1:1 live wind minimap */
+#hud-top-right {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 7px 8px;
+  width: 230px;
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+#minimap-canvas {
+  display: block;
+  width: 210px;
+  height: 210px;
+  border: 1.5px solid #6e4e2a;
+  border-radius: 4px;
+}
+
+.map-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.leg-fast { color: var(--fast); }
+.leg-lee { color: var(--lee); }
+.leg-disc { color: var(--crimson); }
+
+.mini-btn {
+  font-family: system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border: 1px solid #6e4e2a;
+  background: #ead5ac;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Bottom-left compact active task + 3-way Route Choice Card */
+#hud-bottom-left {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 390px;
+  padding: 8px 10px;
+}
+
+.task-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(110, 78, 42, 0.35);
+}
+
+.task-tag {
+  font-family: system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff8e8;
+}
+
+.task-title {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.task-meta {
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--crimson);
+}
+
+.route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.route-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 7px;
+  border: 1px solid rgba(110, 78, 42, 0.35);
+  border-left: 4px solid var(--acc, var(--brass));
+  border-radius: 4px;
+  background: rgba(255, 249, 236, 0.72);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+}
+
+.route-opt.selected {
+  background: #fff8e6;
+  border-color: var(--brass);
+}
+
+.route-key {
+  font-size: 11px;
+  font-weight: 900;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: var(--acc, var(--brass));
+  color: #fff9eb;
+}
+
+.route-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.route-main strong { font-size: 11.5px; }
+.route-main small { font-size: 9.5px; color: var(--muted); }
+
+.route-metric {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Bottom-right compact key hints */
+#hud-bottom-right {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, sans-serif;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+#hud-bottom-right b { color: var(--ink); }
+
+/* Tower Wind Shift Banner (Shot 2 proof!) */
+.shift-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  text-align: center;
+  z-index: 5;
+}
+
+.shift-kicker {
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.shift-delta-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip-fast, .chip-lee {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: #fff9eb;
+}
+
+.chip-fast { background: var(--fast); }
+.chip-lee { background: var(--lee); }
+
+.interact-prompt {
+  position: absolute;
+  bottom: 58px;
+  right: 14px;
+  padding: 7px 12px;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.interact-prompt span { color: var(--fast); }
+
+/* Discovery Toast (Shot 3 proof!) */
+.discovery-toast {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  text-align: center;
+  border-color: var(--crimson);
+  min-width: 440px;
+}
+
+.toast-kicker {
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--crimson);
+}
+
+.toast-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.toast-sub {
+  font-family: system-ui, sans-serif;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Full Wind Atlas Modal (Shot 4 proof!) */
+.atlas-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(43, 30, 20, 0.34);
+  z-index: 20;
+}
+
+.atlas-sheet {
+  width: min(1140px, 94vw);
+  height: min(690px, 90vh);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment-solid);
+}
+
+.atlas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--brass);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.atlas-header h2 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+
+.atlas-sub {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.close-btn {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 14px;
+  border: 2px solid var(--brass);
+  background: #ead5ac;
+  color: var(--ink);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.atlas-body {
+  display: grid;
+  grid-template-columns: 540px 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.atlas-map-wrap {
+  display: grid;
+  place-items: center;
+  border: 2px solid #6e4e2a;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e3c874;
+}
+
+#atlas-canvas {
+  width: 540px;
+  height: 540px;
+  display: block;
+}
+
+.atlas-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.atlas-block h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(110, 78, 42, 0.35);
+  padding-bottom: 4px;
+}
+
+.corridor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.corridor-card {
+  padding: 10px 12px;
+  border-radius: 5px;
+  border: 1.5px solid #9c7a48;
+  background: #fff8e6;
+}
+
+.corridor-card.fast_lane {
+  border-color: var(--fast);
+  background: #fff0d4;
+}
+
+.corridor-card.lee_zone {
+  border-color: var(--lee);
+  background: #dde8f2;
+}
+
+.cor-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.cor-kt {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cor-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cor-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--muted);
+  color: #fff9eb;
+}
+
+.corridor-card.fast_lane .cor-pill { background: var(--fast); }
+.corridor-card.lee_zone .cor-pill { background: var(--lee); }
+
+.chronicle-list {
+  margin: 0;
+  padding-left: 18px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.stats-row {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+  background: #ead9b7;
+  border: 1.5px solid var(--brass);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.stat-num {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.stat-lbl {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}

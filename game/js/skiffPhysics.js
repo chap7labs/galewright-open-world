@@ -1,0 +1,158 @@
+// GALEWRIGHT — Land-skiff sail aerodynamics, chassis heel/tilt, terrain glide, and wake.
+
+import { WORLD_HALF, getTerrainHeight, getTerrainSlopeNormal, getRegionAt } from './worldData.js';
+import { sampleWindAt } from './windField.js';
+
+export function createSkiffState(x = 32, z = 4, heading = Math.PI * 1.18) {
+  return {
+    x,
+    y: getTerrainHeight(x, z),
+    z,
+    vx: 0,
+    vz: 0,
+    speed: 0,
+    heading,
+    angularVel: 0,
+    sailTrimRad: 0.35,
+    autoTrim: true,
+    heelRad: 0,
+    pitchRad: 0,
+    sailBillow: 0.5,
+    localWindKt: 30,
+    localWindStatus: 'steady',
+    localWindDirRad: Math.PI,
+    regionId: getRegionAt(x, z).id,
+    anchored: false,
+    wakeTimer: 0,
+    trimBonus: 1.0,
+    saltBonus: 1.0,
+  };
+}
+
+export function updateSkiffSailForce(skiff, windState, input, dt) {
+  const wind = sampleWindAt(skiff.x, skiff.z, windState);
+  skiff.localWindKt = wind.kt;
+  skiff.localWindStatus = wind.status;
+  skiff.localWindDirRad = wind.dirRad;
+
+  if (skiff.anchored) {
+    skiff.sailBillow += (0.08 - skiff.sailBillow) * Math.min(1, dt * 4);
+    return { fx: 0, fz: 0, lateral: 0, efficiency: 0, wind };
+  }
+
+  // Forward unit vector of skiff
+  const fwdX = Math.sin(skiff.heading);
+  const fwdZ = Math.cos(skiff.heading);
+  const rightX = Math.cos(skiff.heading);
+  const rightZ = -Math.sin(skiff.heading);
+
+  // Relative angle between wind flow and skiff heading
+  const dotWind = wind.nx * fwdX + wind.nz * fwdZ;
+  const crossWind = wind.nx * rightX + wind.nz * rightZ;
+
+  // Manual or auto sail trim
+  if (!skiff.autoTrim) {
+    if (input.trimLeft) skiff.sailTrimRad -= dt * 1.35;
+    if (input.trimRight) skiff.sailTrimRad += dt * 1.35;
+    skiff.sailTrimRad = Math.max(-1.05, Math.min(1.05, skiff.sailTrimRad));
+  } else {
+    const idealTrim = Math.max(-0.85, Math.min(0.85, -crossWind * 0.72));
+    skiff.sailTrimRad += (idealTrim - skiff.sailTrimRad) * Math.min(1, dt * 3.5);
+  }
+
+  // Polar sail efficiency: broad reach & tailwind shine, dead-headwind loses lift unless tacking.
+  const reachFactor = 0.58 + 0.42 * Math.abs(crossWind) + Math.max(0, dotWind) * 0.36;
+  const headPenalty = dotWind < -0.78 ? 0.42 : 1.0;
+  const efficiency = Math.max(0.28, Math.min(1.28, reachFactor * headPenalty)) * skiff.trimBonus;
+
+  // Drive force reacts sharply to Fast Lane vs Lee Zone!
+  const throttle = (input.forward ? 1.0 : input.back ? -0.45 : 0.25);
+  const region = getRegionAt(skiff.x, skiff.z);
+  const terrainBonus = region.terrainType === 'salt' ? 1.18 * skiff.saltBonus : 1.0;
+  const stallFactor = wind.kt <= 14 ? 0.22 : wind.kt >= 42 ? 1.32 : 0.85;
+  const thrust = throttle * wind.kt * efficiency * stallFactor * terrainBonus * 0.96;
+
+  // Slight steering drift + wind lateral push creating authentic heel
+  const lateral = crossWind * wind.kt * (0.45 + Math.abs(throttle) * 0.35);
+  skiff.sailBillow += (Math.min(1.25, (wind.kt / 42) * efficiency) - skiff.sailBillow) * Math.min(1, dt * 5);
+
+  return {
+    fx: fwdX * thrust + wind.nx * wind.kt * 0.09,
+    fz: fwdZ * thrust + wind.nz * wind.kt * 0.09,
+    lateral,
+    efficiency,
+    wind,
+  };
+}
+
+export function integrateSkiffHeel(skiff, lateralForce, speed, dt) {
+  const maxHeel = 0.36;
+  const targetHeel = skiff.anchored
+    ? Math.sin(skiff.localWindDirRad - skiff.heading) * 0.03
+    : Math.max(-maxHeel, Math.min(maxHeel, lateralForce * 0.014 + skiff.angularVel * speed * 0.008));
+  skiff.heelRad += (targetHeel - skiff.heelRad) * Math.min(1, dt * 5.2);
+
+  const normal = getTerrainSlopeNormal(skiff.x, skiff.z);
+  const fwdX = Math.sin(skiff.heading);
+  const fwdZ = Math.cos(skiff.heading);
+  const slopeDot = normal.x * fwdX + normal.z * fwdZ;
+  const targetPitch = Math.max(-0.24, Math.min(0.24, -slopeDot * 0.95));
+  skiff.pitchRad += (targetPitch - skiff.pitchRad) * Math.min(1, dt * 7.0);
+}
+
+export function stepSkiffMotion(skiff, windState, input, dt) {
+  const sail = updateSkiffSailForce(skiff, windState, input, dt);
+
+  if (skiff.anchored) {
+    skiff.vx *= Math.pow(0.05, dt);
+    skiff.vz *= Math.pow(0.05, dt);
+    skiff.speed = Math.hypot(skiff.vx, skiff.vz);
+    skiff.angularVel = 0;
+    skiff.y = getTerrainHeight(skiff.x, skiff.z);
+    integrateSkiffHeel(skiff, 0, 0, dt);
+    return sail;
+  }
+
+  const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+  const steerRate = 1.65;
+  skiff.angularVel += (steerInput * steerRate - skiff.angularVel) * Math.min(1, dt * 7.5);
+  skiff.heading += skiff.angularVel * dt * (0.65 + Math.min(0.65, skiff.speed / 24));
+
+  const region = getRegionAt(skiff.x, skiff.z);
+  skiff.regionId = region.id;
+
+  skiff.vx += sail.fx * dt;
+  skiff.vz += sail.fz * dt;
+
+  // Keel / skate grip suppresses sideways slide slightly while keeping thrilling drift
+  const fwdX = Math.sin(skiff.heading);
+  const fwdZ = Math.cos(skiff.heading);
+  const rightX = Math.cos(skiff.heading);
+  const rightZ = -Math.sin(skiff.heading);
+
+  const fwdVel = skiff.vx * fwdX + skiff.vz * fwdZ;
+  const latVel = skiff.vx * rightX + skiff.vz * rightZ;
+  const latDamp = Math.pow(0.16, dt);
+  const fwdDrag = Math.pow(region.friction * 0.42, dt);
+
+  const nextFwd = fwdVel * fwdDrag;
+  const nextLat = latVel * latDamp;
+  skiff.vx = fwdX * nextFwd + rightX * nextLat;
+  skiff.vz = fwdZ * nextFwd + rightZ * nextLat;
+
+  const maxSpeed = skiff.localWindStatus === 'fast_lane' ? 42 : skiff.localWindStatus === 'lee_zone' ? 11 : 28;
+  const spd = Math.hypot(skiff.vx, skiff.vz);
+  if (spd > maxSpeed) {
+    skiff.vx = (skiff.vx / spd) * maxSpeed;
+    skiff.vz = (skiff.vz / spd) * maxSpeed;
+  }
+
+  skiff.x = Math.max(-WORLD_HALF + 35, Math.min(WORLD_HALF - 35, skiff.x + skiff.vx * dt));
+  skiff.z = Math.max(-WORLD_HALF + 35, Math.min(WORLD_HALF - 35, skiff.z + skiff.vz * dt));
+  skiff.y = getTerrainHeight(skiff.x, skiff.z);
+  skiff.speed = Math.hypot(skiff.vx, skiff.vz);
+
+  integrateSkiffHeel(skiff, sail.lateral, skiff.speed, dt);
+  skiff.wakeTimer += dt * (skiff.speed > 4 ? 1 : 0);
+  return sail;
+}

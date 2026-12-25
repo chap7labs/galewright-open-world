@@ -60,14 +60,25 @@ function buildCurvedSailGeo(width, height, curveDepth, segs = 10) {
   return geo;
 }
 
-export function buildSkiffModel(scene, textures) {
+export function buildSkiffModel(scene, textures, variant = 'player') {
+  const isRival = variant === 'rival';
   const root = new THREE.Group();
-  const hullMat = new THREE.MeshStandardMaterial({ map: textures.woodPlank, roughness: 0.72 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: '#d79e3b', metalness: 0.68, roughness: 0.28 });
-  const darkBrass = new THREE.MeshStandardMaterial({ color: '#5c3c16', metalness: 0.55, roughness: 0.42 });
-  const sailMat = new THREE.MeshStandardMaterial({ map: textures.sailcloth, side: THREE.DoubleSide, roughness: 0.62 });
-  const jibMat = new THREE.MeshStandardMaterial({ map: textures.jibCloth, side: THREE.DoubleSide, roughness: 0.68 });
-  const ropeMat = new THREE.LineBasicMaterial({ color: '#3b2817' });
+  const hullMat = isRival
+    ? new THREE.MeshStandardMaterial({ color: '#241a24', roughness: 0.58, metalness: 0.28 })
+    : new THREE.MeshStandardMaterial({ map: textures.woodPlank, roughness: 0.70 });
+  const brassMat = isRival
+    ? new THREE.MeshStandardMaterial({ color: '#8f2930', metalness: 0.62, roughness: 0.34 })
+    : new THREE.MeshStandardMaterial({ color: '#e0a53e', metalness: 0.68, roughness: 0.26 });
+  const darkBrass = new THREE.MeshStandardMaterial({ color: isRival ? '#1d141c' : '#5c3c16', metalness: 0.55, roughness: 0.42 });
+  const sailMat = new THREE.MeshStandardMaterial({
+    map: isRival ? textures.rivalSail : textures.sailcloth,
+    emissive: isRival ? '#360910' : '#632806',
+    emissiveIntensity: isRival ? 0.16 : 0.22,
+    side: THREE.DoubleSide,
+    roughness: 0.60,
+  });
+  const jibMat = new THREE.MeshStandardMaterial({ map: isRival ? textures.rivalSail : textures.jibCloth, side: THREE.DoubleSide, roughness: 0.66 });
+  const ropeMat = new THREE.LineBasicMaterial({ color: isRival ? '#201016' : '#3b2817' });
 
   // Tapered stepped clinker hull profile extruded cleanly
   const hullShape = new THREE.Shape();

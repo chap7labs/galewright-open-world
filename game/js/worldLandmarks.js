@@ -1,29 +1,34 @@
-// GALEWRIGHT — 12 authored horizon landmarks, 4 interactive Wind Towers, pines, and discovery clue rigs.
+// GALEWRIGHT — Monumental sunset landmarks, Red Arch turbine crown, wind-cataracts, waystones, and towers.
 
 import * as THREE from '../vendor/three.module.min.js';
 import { WORLD_HALF, TOWERS, DISCOVERIES, getLandmarkById } from './worldData.js';
 import { getTerrainHeight } from './terrainGeometry.js';
 
+// Flat-topped stepped terracotta canyon buttes & mesas framing the sunset horizon (zero smooth cones!)
 export function buildHorizonMesas(scene, sandstoneTex) {
-  const matA = new THREE.MeshStandardMaterial({ map: sandstoneTex, color: '#cb8862', roughness: 0.96 });
-  const matB = new THREE.MeshStandardMaterial({ color: '#bd8560', roughness: 0.98 });
+  const matCliff = new THREE.MeshStandardMaterial({ map: sandstoneTex, color: '#ba5a38', roughness: 0.94 });
+  const matShelf = new THREE.MeshStandardMaterial({ color: '#9c442c', roughness: 0.96 });
   for (let i = 0; i < 16; i++) {
-    const ang = (i / 16) * Math.PI * 2 + 0.14;
-    const dist = WORLD_HALF + 125 + (i % 3) * 65;
-    const h = 58 + (i % 3) * 28, r = 98 + (i % 4) * 32;
+    const ang = (i / 16) * Math.PI * 2 + 0.18;
+    const dist = WORLD_HALF + 105 + (i % 3) * 58;
+    const h = 68 + (i % 3) * 26, r = 92 + (i % 4) * 28;
     const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.68, r * 1.18, h * 0.65, 9), matB);
-    base.position.y = h * 0.20;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.46, r * 0.62, h * 0.52, 8), matA);
-    cap.position.y = h * 0.66;
-    g.add(base, cap); g.position.set(Math.cos(ang) * dist, -10, Math.sin(ang) * dist); g.rotation.y = ang * 1.9;
+    const t1 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r * 1.15, h * 0.38, 7), matShelf);
+    t1.position.y = h * 0.16;
+    const t2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.68, r * 0.80, h * 0.36, 7), matCliff);
+    t2.position.y = h * 0.50;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.62, h * 0.24, 6), matCliff);
+    cap.position.y = h * 0.78;
+    g.add(t1, t2, cap);
+    g.position.set(Math.cos(ang) * dist, -12, Math.sin(ang) * dist);
+    g.rotation.y = ang * 1.7;
     scene.add(g);
   }
 }
 
 export function buildHighlandPines(scene) {
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#563922', roughness: 0.95 });
-  const crownMat = new THREE.MeshStandardMaterial({ color: '#2f5236', roughness: 0.88 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#4c2e1c', roughness: 0.95 });
+  const crownMat = new THREE.MeshStandardMaterial({ color: '#274233', roughness: 0.90 });
   const pts = [];
   for (let i = 0; i < 42; i++) {
     const a = i * 2.1, r = 34 + (i % 8) * 20;
@@ -46,40 +51,101 @@ export function buildHighlandPines(scene) {
 }
 
 export function renderLandmarks(scene, tex) {
-  const brass = new THREE.MeshStandardMaterial({ color: '#cc9334', metalness: 0.65, roughness: 0.34 });
-  const darkB = new THREE.MeshStandardMaterial({ color: '#5c3c16', metalness: 0.55, roughness: 0.44 });
-  const stone = new THREE.MeshStandardMaterial({ map: tex.sandstone, roughness: 0.90 });
-  const salt = new THREE.MeshStandardMaterial({ color: '#f3f1e8', roughness: 0.72 });
-  const glass = new THREE.MeshStandardMaterial({ color: '#60c4da', emissive: '#1e6e84', emissiveIntensity: 0.28, metalness: 0.42, roughness: 0.14 });
-  const red = new THREE.MeshStandardMaterial({ color: '#c43a2e', side: THREE.DoubleSide, roughness: 0.75 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#e2a740', metalness: 0.68, roughness: 0.28 });
+  const darkB = new THREE.MeshStandardMaterial({ color: '#4d3015', metalness: 0.55, roughness: 0.42 });
+  const stone = new THREE.MeshStandardMaterial({ map: tex.sandstone, roughness: 0.88 });
+  const salt = new THREE.MeshStandardMaterial({ color: '#ede7dc', roughness: 0.68 });
+  const glass = new THREE.MeshStandardMaterial({ color: '#58d0e4', emissive: '#1e6e88', emissiveIntensity: 0.45, metalness: 0.48, roughness: 0.10 });
+  const red = new THREE.MeshStandardMaterial({ color: '#c43628', side: THREE.DoubleSide, roughness: 0.72 });
 
-  // Great Red Arch
+  // 1. MONUMENTAL GREAT RED ARCH + Colossal Spinning Brass Turbine Crown + Molten-Gold Wind-Cataract!
   const archLm = getLandmarkById('great_red_arch');
+  const archY = getTerrainHeight(archLm.x, archLm.z);
   const archG = new THREE.Group();
-  archG.position.set(archLm.x, getTerrainHeight(archLm.x, archLm.z) - 2, archLm.z);
-  archG.rotation.y = -0.45;
-  const span = new THREE.Mesh(new THREE.TorusGeometry(45, 11.5, 10, 28, Math.PI), stone);
-  span.position.y = 14; span.scale.set(1.12, 1.30, 0.86); span.castShadow = true; archG.add(span);
-  for (const sx of [-48, 48]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 19, 38, 8), stone);
-    leg.position.set(sx, 14, 0); leg.castShadow = true; archG.add(leg);
+  archG.position.set(archLm.x, archY - 2, archLm.z);
+  archG.rotation.y = -0.35;
+  const span = new THREE.Mesh(new THREE.TorusGeometry(52, 12.5, 10, 32, Math.PI), stone);
+  span.position.y = 18; span.scale.set(1.12, 1.32, 0.88); span.castShadow = true; archG.add(span);
+  for (const sx of [-55, 55]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(12, 22, 46, 8), stone);
+    leg.position.set(sx, 18, 0); leg.castShadow = true; archG.add(leg);
+    // Flanking weathered canyon wind-banners on arch piers
+    const bPole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 22, 6), darkB);
+    bPole.position.set(sx * 0.88, 44, 8); archG.add(bPole);
+    const bFlag = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.2), red);
+    bFlag.position.set(sx * 0.88 + 6.5, 51, 8); archG.add(bFlag);
+  }
+  // Colossal spinning brass anemometer/turbine crown perched atop the Arch apex!
+  const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 8.5, 12, 8), darkB);
+  crownBase.position.set(0, 96, 0); archG.add(crownBase);
+  const archTurbine = new THREE.Group();
+  archTurbine.position.set(0, 106, 6);
+  archTurbine.add(new THREE.Mesh(new THREE.TorusGeometry(15.5, 1.1, 8, 28), brass));
+  for (let b = 0; b < 6; b++) {
+    const a = (b * Math.PI) / 3;
+    const spk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 30, 0.5), brass);
+    spk.rotation.z = a; archTurbine.add(spk);
+    const cup = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.5, 6), red);
+    cup.position.set(Math.sin(a) * 15.5, Math.cos(a) * 15.5, 0.8); cup.rotation.z = a;
+    archTurbine.add(cup);
+  }
+  archG.add(archTurbine);
+  // Luminous molten-gold wind-cataract ribbons cascading visibly through the arch pass
+  const cataracts = [];
+  for (let c = 0; c < 5; c++) {
+    const ox = (c - 2) * 14;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(ox, 74 - Math.abs(ox) * 0.35, -45),
+      new THREE.Vector3(ox * 0.85, 42, -5),
+      new THREE.Vector3(ox * 0.9, 16, 48),
+      new THREE.Vector3(ox * 1.15, 8, 115),
+    ]);
+    const mat = new THREE.MeshBasicMaterial({ color: c % 2 === 0 ? '#ffe184' : '#ffaa33', transparent: true, opacity: 0.66, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 1.25 - Math.abs(c - 2) * 0.16, 6, false), mat);
+    archG.add(mesh); cataracts.push(mesh);
   }
   scene.add(archG);
 
-  // Glass Citadel spires
+  // 2. MONUMENTAL GLASS CITADEL — Tall slender glowing turquoise-and-gold sunset spires
   const citLm = getLandmarkById('glass_citadel');
   const citG = new THREE.Group();
   citG.position.set(citLm.x, getTerrainHeight(citLm.x, citLm.z) - 2, citLm.z);
-  const pl = new THREE.Mesh(new THREE.CylinderGeometry(28, 38, 16, 8), salt); pl.position.y = 8; citG.add(pl);
-  for (const [ox, oz, h, r] of [[0, 0, 96, 9.5], [-16, 10, 62, 6.2], [16, -8, 72, 6.8], [6, 18, 48, 5.2]]) {
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(30, 42, 18, 8), salt); pl.position.y = 9; citG.add(pl);
+  const plRing = new THREE.Mesh(new THREE.TorusGeometry(33, 1.3, 6, 24), brass);
+  plRing.rotation.x = Math.PI / 2; plRing.position.y = 18; citG.add(plRing);
+  for (const [ox, oz, h, r] of [[0, 0, 122, 8.8], [-17, 10, 82, 5.8], [18, -8, 92, 6.2], [7, 20, 62, 4.8], [-11, -16, 70, 5.0]]) {
     const sp = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), glass);
-    sp.position.set(ox, 14 + h * 0.5, oz); sp.castShadow = true; citG.add(sp);
-    const rg = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, 0.9, 6, 18), brass);
-    rg.rotation.x = Math.PI / 2; rg.position.set(ox, 18 + h * 0.36, oz); citG.add(rg);
+    sp.position.set(ox, 16 + h * 0.5, oz); sp.castShadow = true; citG.add(sp);
+    const rg = new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.95, 6, 18), brass);
+    rg.rotation.x = Math.PI / 2; rg.position.set(ox, 20 + h * 0.38, oz); citG.add(rg);
+    const tip = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.36, 0), brass);
+    tip.position.set(ox, 17 + h, oz); citG.add(tip);
   }
   scene.add(citG);
 
-  // Salt Amphitheater
+  // 3. Mid-Ground Pull-Forward Sandstone Waystones, Arched Wind-Ribs & Spinning Trail-Vanes along Fast Lane!
+  const trailVanes = [];
+  const wsPts = [[-54, 212], [-96, 184], [-136, 158], [-176, 142], [-22, 162], [-84, 118]];
+  wsPts.forEach(([wx, wz], idx) => {
+    const wy = getTerrainHeight(wx, wz);
+    const wg = new THREE.Group(); wg.position.set(wx, wy - 0.6, wz); wg.rotation.y = -0.45;
+    if (idx % 2 === 0) {
+      // Arched sandstone wind-rib portal flanking the trail
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(8.5, 1.35, 6, 16, Math.PI), stone);
+      rib.position.y = 3.5; rib.castShadow = true; wg.add(rib);
+    } else {
+      // Tall weathered waystone obelisk + spinning brass trail-vane
+      const ob = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.2, 14, 6), stone);
+      ob.position.y = 7; ob.castShadow = true; wg.add(ob);
+    }
+    const vane = new THREE.Group(); vane.position.set(0, 14.5, 0);
+    vane.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 7.5), brass));
+    vane.add(new THREE.Mesh(new THREE.PlaneGeometry(5.5, 1.6), red));
+    wg.add(vane); trailVanes.push(vane);
+    scene.add(wg);
+  });
+
+  // 4. Salt Amphitheater, Broken Aqueduct, Sun-Dial Cairn, Old Ferry Mast, Whispering Spire, Signal Kiln
   const ampLm = getLandmarkById('salt_amphitheater');
   const ampG = new THREE.Group(); ampG.position.set(ampLm.x, getTerrainHeight(ampLm.x, ampLm.z), ampLm.z);
   for (let k = 0; k < 3; k++) {
@@ -89,11 +155,10 @@ export function renderLandmarks(scene, tex) {
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
     const fin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 18, 6), brass);
-    fin.position.set(Math.cos(a) * 32, 9, Math.sin(a) * 32); fin.rotation.y = -a; fin.castShadow = true; ampG.add(fin);
+    fin.position.set(Math.cos(a) * 32, 9, Math.sin(a) * 32); fin.rotation.y = -a; ampG.add(fin);
   }
   scene.add(ampG);
 
-  // Broken Aqueduct, Sun-Dial Cairn, Old Ferry Mast, Whispering Spire, Signal Kiln
   const aqLm = getLandmarkById('broken_aqueduct');
   const aqG = new THREE.Group(); aqG.position.set(aqLm.x, getTerrainHeight(aqLm.x, aqLm.z), aqLm.z); aqG.rotation.y = -0.35;
   for (const k of [-2, -1, 0, 2]) {
@@ -104,7 +169,7 @@ export function renderLandmarks(scene, tex) {
   const sdLm = getLandmarkById('sundial_cairn');
   const sdG = new THREE.Group(); sdG.position.set(sdLm.x, getTerrainHeight(sdLm.x, sdLm.z), sdLm.z);
   sdG.add(new THREE.Mesh(new THREE.CylinderGeometry(14, 16, 2.6, 16), salt));
-  const gn = new THREE.Mesh(new THREE.BoxGeometry(1.8, 28, 8), brass); gn.position.y = 12; gn.rotation.z = -0.38; gn.castShadow = true; sdG.add(gn); scene.add(sdG);
+  const gn = new THREE.Mesh(new THREE.BoxGeometry(1.8, 28, 8), brass); gn.position.y = 12; gn.rotation.z = -0.38; sdG.add(gn); scene.add(sdG);
 
   const mLm = getLandmarkById('old_ferry_mast');
   const mG = new THREE.Group(); mG.position.set(mLm.x, getTerrainHeight(mLm.x, mLm.z), mLm.z);
@@ -113,16 +178,18 @@ export function renderLandmarks(scene, tex) {
 
   const spLm = getLandmarkById('whispering_spire');
   const spG = new THREE.Group(); spG.position.set(spLm.x, getTerrainHeight(spLm.x, spLm.z), spLm.z);
-  const mo = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 9, 64, 6), salt); mo.position.y = 30; mo.castShadow = true; spG.add(mo);
-  const ha = new THREE.Mesh(new THREE.TorusGeometry(8, 1.0, 6, 18), brass); ha.position.y = 48; spG.add(ha); scene.add(spG);
+  const mo = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 9, 68, 6), salt); mo.position.y = 32; mo.castShadow = true; spG.add(mo);
+  const ha = new THREE.Mesh(new THREE.TorusGeometry(8.5, 1.1, 6, 18), brass); ha.position.y = 50; spG.add(ha); scene.add(spG);
 
   const kLm = getLandmarkById('signal_kiln');
   const kG = new THREE.Group(); kG.position.set(kLm.x, getTerrainHeight(kLm.x, kLm.z), kLm.z);
   const hearth = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 7.6, 8.8, 9), stone); hearth.position.y = 4.2; hearth.castShadow = true; kG.add(hearth);
-  const embers = new THREE.Mesh(new THREE.SphereGeometry(2.5, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff8a2e' }));
-  embers.position.y = 8.6; kG.add(embers); scene.add(kG);
+  const embers = new THREE.Mesh(new THREE.SphereGeometry(2.8, 10, 10), new THREE.MeshBasicMaterial({ color: '#ffae38' }));
+  embers.position.y = 8.6; kG.add(embers);
+  const kilnLight = new THREE.PointLight('#ff8b2e', 3.5, 60); kilnLight.position.set(0, 12, 0); kG.add(kilnLight);
+  scene.add(kG);
 
-  // 4 Interactive Brass Wind-Vane Towers
+  // 5. Four Interactive Brass Wind-Vane Towers
   const towerVisuals = {};
   for (const t of TOWERS) {
     const tg = new THREE.Group(); tg.position.set(t.x, getTerrainHeight(t.x, t.z), t.z);
@@ -150,7 +217,7 @@ export function renderLandmarks(scene, tex) {
     const tail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.5, 16), red); tail.position.z = -9; vanePivot.add(tail);
     const rotor = new THREE.Group(); rotor.position.z = 4.2;
     for (let b = 0; b < 4; b++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12.5, 0.25), new THREE.MeshStandardMaterial({ map: tex.sailcloth, roughness: 0.7 }));
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12.5, 0.25), new THREE.MeshStandardMaterial({ map: tex.sailcloth, roughness: 0.65 }));
       blade.rotation.z = (b * Math.PI) / 2;
       blade.position.set(Math.sin((b * Math.PI) / 2) * 5.2, Math.cos((b * Math.PI) / 2) * 5.2, 0);
       rotor.add(blade);
@@ -162,21 +229,21 @@ export function renderLandmarks(scene, tex) {
     scene.add(tg);
     towerVisuals[t.id] = { root: tg, vanePivot, rotor, wheel, pennant, beaconRing };
   }
-  return towerVisuals;
+  return { towerVisuals, archTurbine, cataracts, trailVanes };
 }
 
 export function buildDiscoveryClues(scene) {
-  const cloth = new THREE.MeshStandardMaterial({ color: '#d1362a', side: THREE.DoubleSide, roughness: 0.7 });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#d43628', side: THREE.DoubleSide, roughness: 0.7 });
   const poleM = new THREE.MeshStandardMaterial({ color: '#4d321c', roughness: 0.9 });
   const birdM = new THREE.MeshBasicMaterial({ color: '#2b1e14', side: THREE.DoubleSide });
   return DISCOVERIES.map((d) => {
     const g = new THREE.Group(); g.position.set(d.x, getTerrainHeight(d.x, d.z), d.z);
     const e = { id: d.id, x: d.x, z: d.z, smokePuffs: null, streamers: null, birds: null, glowRing: null };
-    const cairn = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.4, 2.6, 6), new THREE.MeshStandardMaterial({ color: '#9c7858', roughness: 0.95 }));
+    const cairn = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.4, 2.6, 6), new THREE.MeshStandardMaterial({ color: '#9c7252', roughness: 0.95 }));
     cairn.position.y = 1.2; g.add(cairn);
     if (d.clue === 'smoke') {
       e.smokePuffs = Array.from({ length: 8 }, () => {
-        const p = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 8), new THREE.MeshBasicMaterial({ color: '#f3eee4', transparent: true, opacity: 0.56, depthWrite: false }));
+        const p = new THREE.Mesh(new THREE.SphereGeometry(2.3, 8, 8), new THREE.MeshBasicMaterial({ color: '#fce8d4', transparent: true, opacity: 0.54, depthWrite: false }));
         g.add(p); return p;
       });
     }
@@ -196,7 +263,7 @@ export function buildDiscoveryClues(scene) {
         const b = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.8, 3), birdM); b.rotation.z = Math.PI / 2; g.add(b); return b;
       });
     }
-    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.9, 24), new THREE.MeshBasicMaterial({ color: '#d1362a', side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.9, 24), new THREE.MeshBasicMaterial({ color: '#e65434', side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.4; g.add(ring); e.glowRing = ring;
     scene.add(g); return e;
   });

@@ -152,7 +152,7 @@ export const TOWERS = [
 
 // Unmarked hidden discoveries — NEVER pre-marked as unlocked GPS pins on the map.
 export const DISCOVERIES = [
-  { id: 'signal_kiln_4', name: 'Signal Kiln #4', region: 'salt_basin', x: 125, z: 42, clue: 'smoke', clueLabel: 'Smoke Plume', note: 'Old courier brazier on the salt rim. Smoke once signaled calm debt.', bonus: '+8% Arch Trim', requiresLeeOrTower: false },
+  { id: 'signal_kiln_4', name: 'Signal Kiln #4', region: 'salt_basin', x: 125, z: 42, clue: 'smoke', clueLabel: 'Smoke Plume', note: 'Old courier brazier on the salt rim. Smoke once signaled calm debt.', bonus: '+8% Sail Trim', requiresLeeOrTower: false },
   { id: 'red_streamer_cache', name: 'Ribbon Cairn', region: 'red_arch', x: -295, z: 185, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Woven pennant cache hung beneath the south arch lee.', bonus: 'Survey Entry', requiresLeeOrTower: true },
   { id: 'canyon_roost', name: 'Kestrel Ledge', region: 'red_arch', x: -175, z: 245, clue: 'birds', clueLabel: 'Circling Birds', note: 'Thermal updraft above the Broken Aqueduct piers.', bonus: 'Updraft Lore', requiresLeeOrTower: false },
   { id: 'silt_well', name: 'Ochre Cistern', region: 'red_arch', x: -395, z: 155, clue: 'smoke', clueLabel: 'Low Haze', note: 'Carved stone cistern sheltered from the western scour.', bonus: 'Survey Entry', requiresLeeOrTower: true },

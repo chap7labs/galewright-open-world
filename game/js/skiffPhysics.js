@@ -165,3 +165,47 @@ export function stepSkiffMotion(skiff, windState, input, dt) {
   skiff.wakeTimer += dt * (skiff.speed > 4 ? 1 : 0);
   return sail;
 }
+
+// Autonomous Rival VEX sailing the exact same conserved 124 KT wind field via the Salt Basin rim.
+export function createRivalState(x = 128, z = 148) {
+  return {
+    name: 'VEX',
+    x, y: getTerrainHeight(x, z), z,
+    vx: 0, vz: 0, speed: 0,
+    heading: Math.PI * 1.48,
+    heelRad: 0, pitchRad: 0, sailTrimRad: 0.12, sailBillow: 0.25,
+    localWindKt: 32, localWindStatus: 'steady', stalled: false,
+    waypoints: [{ x: 145, z: 165 }, { x: 80, z: 145 }, { x: -45, z: 130 }, { x: -245, z: 120 }],
+    wpIndex: 1,
+    track: [{ x: 255, z: 195 }, { x: 195, z: 155 }, { x: 128, z: 148 }],
+  };
+}
+
+export function stepRivalSkiff(rival, windState, dt) {
+  const wind = sampleWindAt(rival.x, rival.z, windState);
+  rival.localWindKt = wind.kt;
+  rival.localWindStatus = wind.status;
+  rival.stalled = wind.kt <= 16 || windState.regions.salt_basin.status === 'lee_zone' && Math.hypot(rival.x - 195, rival.z - 125) < 165;
+
+  const wp = rival.waypoints[rival.wpIndex] ?? rival.waypoints[rival.waypoints.length - 1];
+  const dx = wp.x - rival.x, dz = wp.z - rival.z;
+  if (Math.hypot(dx, dz) < 28 && rival.wpIndex < rival.waypoints.length - 1) rival.wpIndex++;
+  const targetH = Math.atan2(dx, dz);
+  let diff = targetH - rival.heading;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  rival.heading += diff * Math.min(1, dt * 2.4);
+
+  const targetSpd = rival.stalled ? 3.8 : Math.min(26, wind.kt * 0.62);
+  rival.speed += (targetSpd - rival.speed) * Math.min(1, dt * 3.0);
+  rival.vx = Math.sin(rival.heading) * rival.speed;
+  rival.vz = Math.cos(rival.heading) * rival.speed;
+  rival.x = Math.max(-WORLD_HALF + 35, Math.min(WORLD_HALF - 35, rival.x + rival.vx * dt));
+  rival.z = Math.max(-WORLD_HALF + 35, Math.min(WORLD_HALF - 35, rival.z + rival.vz * dt));
+  rival.y = getTerrainHeight(rival.x, rival.z);
+  rival.sailBillow += ((rival.stalled ? 0.14 : Math.min(1.15, wind.kt / 38)) - rival.sailBillow) * Math.min(1, dt * 4);
+  rival.heelRad = rival.stalled ? 0.03 : -0.18;
+  const n = getTerrainNormal(rival.x, rival.z);
+  rival.pitchRad = -(n.x * Math.sin(rival.heading) + n.z * Math.cos(rival.heading)) * 0.85;
+  return wind;
+}

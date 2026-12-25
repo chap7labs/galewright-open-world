@@ -1,6 +1,7 @@
 // GALEWRIGHT — Seamless dismount/remount, animated explorer foot traversal, and tower wheel interaction.
 
-import { TOWERS, DISCOVERIES, WORLD_HALF, getTerrainHeight } from './worldData.js';
+import { TOWERS, DISCOVERIES, WORLD_HALF } from './worldData.js';
+import { getTerrainHeight } from './terrainGeometry.js';
 import { redirectWindAtTower } from './windTower.js';
 
 export function createFootState(x = 32, z = 4) {

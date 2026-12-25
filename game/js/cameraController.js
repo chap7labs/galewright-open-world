@@ -1,6 +1,6 @@
 // GALEWRIGHT — Low-horizon adventure chase camera, explorer shoulder cam, and mouse orbit.
 
-import { getTerrainHeight } from './worldData.js';
+import { getTerrainHeight } from './terrainGeometry.js';
 
 export function createCameraState() {
   return {

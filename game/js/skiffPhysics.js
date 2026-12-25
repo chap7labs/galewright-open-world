@@ -1,6 +1,7 @@
 // GALEWRIGHT — Land-skiff sail aerodynamics, chassis heel/tilt, terrain glide, and wake.
 
-import { WORLD_HALF, getTerrainHeight, getTerrainSlopeNormal, getRegionAt } from './worldData.js';
+import { WORLD_HALF, getRegionAt } from './worldData.js';
+import { getTerrainHeight, getTerrainNormal } from './terrainGeometry.js';
 import { sampleWindAt } from './windField.js';
 
 export function createSkiffState(x = 32, z = 4, heading = Math.PI * 1.18) {
@@ -86,18 +87,23 @@ export function updateSkiffSailForce(skiff, windState, input, dt) {
 }
 
 export function integrateSkiffHeel(skiff, lateralForce, speed, dt) {
-  const maxHeel = 0.36;
+  const maxHeel = 0.40;
+  const normal = getTerrainNormal(skiff.x, skiff.z);
+  const rightX = Math.cos(skiff.heading);
+  const rightZ = -Math.sin(skiff.heading);
+  const sideSlope = normal.x * rightX + normal.z * rightZ;
+
   const targetHeel = skiff.anchored
-    ? Math.sin(skiff.localWindDirRad - skiff.heading) * 0.03
-    : Math.max(-maxHeel, Math.min(maxHeel, lateralForce * 0.014 + skiff.angularVel * speed * 0.008));
+    ? Math.max(-0.22, Math.min(0.22, sideSlope * 0.85 + Math.sin(skiff.localWindDirRad - skiff.heading) * 0.03))
+    : Math.max(-maxHeel, Math.min(maxHeel, sideSlope * 0.65 + lateralForce * 0.015 + skiff.angularVel * speed * 0.008));
   skiff.heelRad += (targetHeel - skiff.heelRad) * Math.min(1, dt * 5.2);
 
-  const normal = getTerrainSlopeNormal(skiff.x, skiff.z);
   const fwdX = Math.sin(skiff.heading);
   const fwdZ = Math.cos(skiff.heading);
   const slopeDot = normal.x * fwdX + normal.z * fwdZ;
-  const targetPitch = Math.max(-0.24, Math.min(0.24, -slopeDot * 0.95));
+  const targetPitch = Math.max(-0.32, Math.min(0.32, -slopeDot * 1.05));
   skiff.pitchRad += (targetPitch - skiff.pitchRad) * Math.min(1, dt * 7.0);
+  return slopeDot;
 }
 
 export function stepSkiffMotion(skiff, windState, input, dt) {
@@ -121,8 +127,11 @@ export function stepSkiffMotion(skiff, windState, input, dt) {
   const region = getRegionAt(skiff.x, skiff.z);
   skiff.regionId = region.id;
 
-  skiff.vx += sail.fx * dt;
-  skiff.vz += sail.fz * dt;
+  // Slope gravity: real uphill drag & downhill glide momentum
+  const normal = getTerrainNormal(skiff.x, skiff.z);
+  const slopeGravity = 34.0;
+  skiff.vx += (sail.fx + normal.x * slopeGravity) * dt;
+  skiff.vz += (sail.fz + normal.z * slopeGravity) * dt;
 
   // Keel / skate grip suppresses sideways slide slightly while keeping thrilling drift
   const fwdX = Math.sin(skiff.heading);

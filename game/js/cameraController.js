@@ -30,35 +30,19 @@ export function updateAdventureCamera(camera, camState, skiff, foot, dt) {
   if (foot.active) {
     const yaw = foot.heading + camState.yawOffset;
     camState.yaw = yaw;
-    const dist = 11.5;
-    const height = 4.6 + camState.pitchOffset * 6;
-    targetPos = {
-      x: foot.x - Math.sin(yaw) * dist,
-      y: foot.y + height,
-      z: foot.z - Math.cos(yaw) * dist,
-    };
-    targetLook = {
-      x: foot.x + Math.sin(yaw) * 14,
-      y: foot.y + 2.4,
-      z: foot.z + Math.cos(yaw) * 14,
-    };
-    targetFov = 55;
+    const dist = foot.kiteActive ? 15.5 : 11.5;
+    const height = (foot.kiteActive ? 6.2 : 4.6) + camState.pitchOffset * 6;
+    targetPos = { x: foot.x - Math.sin(yaw) * dist, y: foot.y + height, z: foot.z - Math.cos(yaw) * dist };
+    targetLook = { x: foot.x + Math.sin(yaw) * 16, y: foot.y + (foot.kiteActive ? 3.2 : 2.4), z: foot.z + Math.cos(yaw) * 16 };
+    targetFov = foot.kiteActive ? 62 : 55;
   } else {
     const yaw = skiff.heading + camState.yawOffset;
     camState.yaw = yaw;
     const fastKick = skiff.localWindStatus === 'fast_lane' ? 6.5 : 0;
     const dist = 21 + Math.min(6, skiff.speed * 0.12);
     const height = 8.4 + camState.pitchOffset * 10;
-    targetPos = {
-      x: skiff.x - Math.sin(yaw) * dist,
-      y: skiff.y + height,
-      z: skiff.z - Math.cos(yaw) * dist,
-    };
-    targetLook = {
-      x: skiff.x + Math.sin(yaw) * 28,
-      y: skiff.y + 4.4,
-      z: skiff.z + Math.cos(yaw) * 28,
-    };
+    targetPos = { x: skiff.x - Math.sin(yaw) * dist, y: skiff.y + height, z: skiff.z - Math.cos(yaw) * dist };
+    targetLook = { x: skiff.x + Math.sin(yaw) * 28, y: skiff.y + 4.4, z: skiff.z + Math.cos(yaw) * 28 };
     targetFov = 56 + fastKick;
   }
 

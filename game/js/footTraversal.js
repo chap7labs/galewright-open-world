@@ -6,44 +6,26 @@ import { redirectWindAtTower } from './windTower.js';
 
 export function createFootState(x = 32, z = 4) {
   return {
-    active: false,
-    x,
-    y: getTerrainHeight(x, z),
-    z,
-    vy: 0,
-    heading: 0,
-    speed: 0,
-    grounded: true,
-    walkCycle: 0,
-    pushAnim: 0,
-    nearbyTowerId: null,
-    nearbyDiscoveryId: null,
-    canRemount: false,
-    onTowerDeck: false,
+    active: false, x, y: getTerrainHeight(x, z), z, vy: 0, heading: 0, speed: 0,
+    grounded: true, walkCycle: 0, pushAnim: 0, stamina: 100, kiteActive: false, kiteLift: 0,
+    nearbyTowerId: null, nearbyDiscoveryId: null, canRemount: false, onTowerDeck: false,
   };
 }
 
 export function dismountSkiff(skiff, foot) {
   if (foot.active) return false;
-  skiff.anchored = true;
-  foot.active = true;
-  const sideX = Math.cos(skiff.heading) * 3.8;
-  const sideZ = -Math.sin(skiff.heading) * 3.8;
-  foot.x = skiff.x + sideX;
-  foot.z = skiff.z + sideZ;
+  skiff.anchored = true; foot.active = true; foot.kiteActive = false;
+  foot.x = skiff.x + Math.cos(skiff.heading) * 3.8;
+  foot.z = skiff.z - Math.sin(skiff.heading) * 3.8;
   foot.y = getTerrainHeight(foot.x, foot.z);
-  foot.vy = 0;
-  foot.heading = skiff.heading;
-  foot.grounded = true;
+  foot.vy = 0; foot.heading = skiff.heading; foot.grounded = true;
   return true;
 }
 
 export function remountSkiff(skiff, foot) {
   if (!foot.active) return false;
-  const d = Math.hypot(foot.x - skiff.x, foot.z - skiff.z);
-  if (d > 10.5) return false;
-  foot.active = false;
-  skiff.anchored = false;
+  if (Math.hypot(foot.x - skiff.x, foot.z - skiff.z) > 10.5) return false;
+  foot.active = false; foot.kiteActive = false; skiff.anchored = false;
   return true;
 }
 
@@ -77,13 +59,9 @@ export function getSurfaceHeightWithTowers(x, z, currentY = 0) {
 
 export function stepFootCharacter(foot, skiff, input, dt) {
   if (!foot.active) {
-    foot.x = skiff.x;
-    foot.y = skiff.y + 1.2;
-    foot.z = skiff.z;
-    foot.heading = skiff.heading;
-    foot.speed = 0;
-    foot.canRemount = false;
-    foot.nearbyTowerId = null;
+    foot.x = skiff.x; foot.y = skiff.y + 1.2; foot.z = skiff.z; foot.heading = skiff.heading;
+    foot.speed = 0; foot.canRemount = false; foot.nearbyTowerId = null; foot.kiteActive = false;
+    foot.stamina = Math.min(100, foot.stamina + 18 * dt);
     return;
   }
 
@@ -133,9 +111,9 @@ export function stepFootCharacter(foot, skiff, input, dt) {
   const surf = getSurfaceHeightWithTowers(foot.x, foot.z, foot.y);
   foot.onTowerDeck = surf.onDeck;
   if (foot.y <= surf.ground) {
-    foot.y = surf.ground;
-    foot.vy = 0;
-    foot.grounded = true;
+    foot.y = surf.ground; foot.vy = 0; foot.grounded = true;
+    const drain = (input.sprint && mLen > 0.01) ? -7 : 22;
+    foot.stamina = Math.max(0, Math.min(100, foot.stamina + drain * dt));
   }
 
   foot.pushAnim = Math.max(0, foot.pushAnim - dt * 1.6);

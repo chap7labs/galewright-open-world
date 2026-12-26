@@ -9,6 +9,9 @@ export function createTaskState() {
     completedIds: [],
     selectedRouteIndex: 0,
     chronicle: ['Entered Golden Steppe racing Rival Vex toward Great Red Arch.'],
+    day: 1,
+    maxDays: 3,
+    leadSec: 44,
     raceClockSec: 222,
     courierTimer: 75,
   };
@@ -22,42 +25,30 @@ export function computeRouteChoices(windState, discoveryState, playerX, playerZ,
   const arch = windState.regions.red_arch;
   const salt = windState.regions.salt_basin;
   const lee = computeLeeZone(windState);
-
   const archLm = getLandmarkById('great_red_arch');
+  const aqLm = getLandmarkById('broken_aqueduct');
   const t4 = getTowerById('tower_4');
-  const undiscovered = DISCOVERIES.filter((d) => !discoveryState.discoveredIds.includes(d.id));
-  const clueTarget = undiscovered.find((d) => d.id === 'signal_kiln_4')
-    ?? [...undiscovered].sort((a, b) => Math.hypot(a.x - playerX, a.z - playerZ) - Math.hypot(b.x - playerX, b.z - playerZ))[0]
-    ?? DISCOVERIES[0];
 
-  const route1 = {
-    key: '1',
-    kind: 'fast_lane',
-    title: `RIDE FAST LANE · ${arch.kt} KT`,
-    metric: arch.status === 'fast_lane' ? 'Outpace Vex · Saves 44s' : 'Shift Tower #4 First',
-    target: { x: archLm.x, z: archLm.z },
-    accent: '#e08420',
-  };
-
-  const route2 = {
-    key: '2',
-    kind: 'tower',
-    title: footActive ? `TURN TOWER #4 · ${salt.kt} KT` : `DRAIN SALT BASIN · ${salt.kt} KT`,
-    metric: rival?.stalled || lee.hasActiveLee ? 'Strands Vex in Lee · Foot Climb' : 'Steal Wind from Salt',
-    target: { x: t4.x, z: t4.z },
-    accent: '#346894',
-  };
-
-  const route3 = {
-    key: '3',
-    kind: 'discovery',
-    title: `TRACE UNMARKED SMOKE`,
-    metric: `Hidden Kiln · +8% Sail Trim`,
-    target: { x: clueTarget.x, z: clueTarget.z },
-    accent: '#c43e32',
-  };
-
-  return [route1, route2, route3];
+  return [
+    {
+      key: '1', kind: 'fast_lane',
+      title: `SKIFF · FAST LANE ${arch.kt} KT`,
+      metric: arch.status === 'fast_lane' ? 'Outpace Vex · Saves 44s' : 'Shift Tower #4 First',
+      target: { x: archLm.x, z: archLm.z }, accent: '#e08420',
+    },
+    {
+      key: '2', kind: 'tower',
+      title: `FOOT · DRAIN SALT ${salt.kt} KT`,
+      metric: rival?.stalled || lee.hasActiveLee ? 'Strands Vex in Lee · Shift Tower #4' : 'Steal Wind from Salt',
+      target: { x: t4.x, z: t4.z }, accent: '#346894',
+    },
+    {
+      key: '3', kind: 'kite',
+      title: `KITE · UPDRAFT GLIDE`,
+      metric: `Soar Broken Aqueduct · +8% Sail Trim`,
+      target: { x: aqLm.x, z: aqLm.z }, accent: '#238a80',
+    },
+  ];
 }
 
 export function recordExpeditionStep(taskState, entryText) {

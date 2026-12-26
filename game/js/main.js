@@ -4,8 +4,8 @@ import { getTowerById, getLandmarkById, DISCOVERIES } from './worldData.js';
 import { getTerrainHeight } from './terrainGeometry.js';
 import { createInitialWindState, sampleWindAt } from './windField.js';
 import { createTowerStates, setTowerNotchDirect, updateTowerAnimation } from './windTower.js';
-import { createSkiffState, stepSkiffMotion, createRivalState, stepRivalSkiff } from './skiffPhysics.js';
-import { createFootState, dismountSkiff, remountSkiff, stepFootCharacter, interactNearby } from './footTraversal.js';
+import { createSkiffState, stepSkiffMotion, createRivalState, stepRivalSkiff, toggleWindKite, stepKiteGlide } from './skiffPhysics.js';
+import { createFootState, dismountSkiff, remountSkiff, stepFootCharacter, getSurfaceHeightWithTowers, interactNearby } from './footTraversal.js';
 import { createDiscoveryState, checkEnvironmentalClues, discoverUnmarkedSite } from './discoverySystem.js';
 import { createTaskState, computeRouteChoices, recordExpeditionStep, updateTaskProgress } from './taskSystem.js';
 import { createCameraState, updateAdventureCamera } from './cameraController.js';
@@ -43,6 +43,12 @@ const ui = createGameUI(uiRoot, {
   onToggleAtlas: () => { state.atlasOpen = !state.atlasOpen; },
   onSelectRoute: (idx) => selectRoute(idx),
   onToggleAudio: () => { audio.unlock(); audio.toggleMute(); },
+  onSwitchMode: (m) => {
+    audio.unlock();
+    if (m === 'skiff' && state.foot.active) { state.foot.kiteActive = false; remountSkiff(state.skiff, state.foot); audio.playSailSnap(); }
+    else if (m === 'foot') { if (!state.foot.active) dismountSkiff(state.skiff, state.foot); else state.foot.kiteActive = false; audio.playSailSnap(); }
+    else if (m === 'kite') { if (!state.foot.active) dismountSkiff(state.skiff, state.foot); if (toggleWindKite(state.foot, state.wind)) audio.playSailSnap(); }
+  },
 });
 
 function selectRoute(idx) {
@@ -65,32 +71,25 @@ function handleTowerInteract(dir = 1) {
   } else if (res.kind === 'remount') audio.playSailSnap();
 }
 
+const HOLD_KEYS = { KeyW: 'forward', ArrowUp: 'forward', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyQ: 'trimLeft', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint' };
 window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   audio.unlock();
-  if (e.code === 'KeyW' || e.code === 'ArrowUp') input.forward = true;
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') input.back = true;
-  if (e.code === 'KeyA' || e.code === 'ArrowLeft') input.left = true;
-  if (e.code === 'KeyD' || e.code === 'ArrowRight') input.right = true;
-  if (e.code === 'KeyQ') input.trimLeft = true;
+  if (HOLD_KEYS[e.code]) input[HOLD_KEYS[e.code]] = true;
   if (e.code === 'KeyE' && !e.repeat) { if (state.foot.active) handleTowerInteract(1); else input.trimRight = true; }
-  if (e.code === 'Space') input.jump = true;
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.sprint = true;
   if (e.code === 'KeyF' && !e.repeat) { if (state.foot.active) remountSkiff(state.skiff, state.foot); else dismountSkiff(state.skiff, state.foot); audio.playSailSnap(); }
+  if (e.code === 'KeyG' && !e.repeat) {
+    if (!state.foot.active && sampleWindAt(state.skiff.x, state.skiff.z, state.wind).kt >= 30) dismountSkiff(state.skiff, state.foot);
+    if (toggleWindKite(state.foot, state.wind)) audio.playSailSnap();
+  }
   if (e.code === 'KeyM' && !e.repeat) state.atlasOpen = !state.atlasOpen;
   if (e.code === 'Digit1') selectRoute(0);
   if (e.code === 'Digit2') selectRoute(1);
   if (e.code === 'Digit3') selectRoute(2);
 });
 window.addEventListener('keyup', (e) => {
-  if (e.code === 'KeyW' || e.code === 'ArrowUp') input.forward = false;
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') input.back = false;
-  if (e.code === 'KeyA' || e.code === 'ArrowLeft') input.left = false;
-  if (e.code === 'KeyD' || e.code === 'ArrowRight') input.right = false;
-  if (e.code === 'KeyQ') input.trimLeft = false;
+  if (HOLD_KEYS[e.code]) input[HOLD_KEYS[e.code]] = false;
   if (e.code === 'KeyE') input.trimRight = false;
-  if (e.code === 'Space') input.jump = false;
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.sprint = false;
 });
 
 let dragging = false, lastX = 0, lastY = 0;
@@ -115,6 +114,10 @@ window.addEventListener('resize', () => {
 function applyShotState(shot) {
   if (!shot) return;
   setTowerNotchDirect(state.wind, state.towers, 'tower_4', 1);
+  state.wind.shiftedTowerIds = ['tower_1', 'tower_4'];
+  state.wind.totalShifts = 2;
+  state.task.completedIds = ['task_shape_4', 'task_shape_1', 'task_courier_citadel', 'task_survey_camp', 'task_survey_hut', 'task_survey_pine'];
+  state.task.day = 1; state.task.leadSec = 44;
   recordExpeditionStep(state.task, 'Tower #4 turned: Red Arch 36→52 KT Fast Lane.');
   recordExpeditionStep(state.task, 'Salt Basin drained 32→9 KT: Rival Vex stranded in Lee.');
   state.simTime = 12.4;
@@ -128,30 +131,37 @@ function applyShotState(shot) {
   state.rival.sailBillow = 0.14; state.rival.heelRad = 0.03;
 
   if (shot === '1') {
-    // Cover Vista: Heroic 3/4 behind-skiff sunset framing 100% uncropped Arch turbine crown, waystones, Glass Citadel & stalled VEX!
+    for (const id of ['red_streamer_cache', 'brass_compass_pit', 'brine_mirror', 'pine_overlook']) {
+      discoverUnmarkedSite(state.discovery, id, state.skiff);
+    }
+    state.discovery.toastTimer = 0;
     state.skiff.x = -12; state.skiff.z = 264;
     state.skiff.y = getTerrainHeight(-12, 264);
     state.skiff.heading = Math.PI * 1.38;
     state.skiff.speed = 32; state.skiff.heelRad = -0.28; state.skiff.pitchRad = -0.04;
-    state.skiff.sailTrimRad = 0.42; state.skiff.sailBillow = 1.24;
+    state.skiff.sailTrimRad = 0.42; state.skiff.sailBillow = 1.24; state.skiff.rigLoad = 64;
     state.skiff.localWindKt = 52; state.skiff.localWindStatus = 'fast_lane'; state.skiff.regionId = 'red_arch';
-    state.foot.active = false;
+    state.foot.active = false; state.foot.stamina = 94;
     state.player.x = state.skiff.x; state.player.z = state.skiff.z;
     state.routeTarget = { x: -245, z: 120 };
     state.camera.override = { pos: { x: 16, y: 31, z: 334 }, look: { x: -34, y: 20, z: 98 }, fov: 66 };
   } else if (shot === '2') {
-    // Causal World-Shaping: Sunset Vane Ridge pine mesa, Explorer turning Tower #4 wheel, anchored skiff below, Glass Citadel & Arch!
+    for (const id of ['red_streamer_cache', 'brass_compass_pit', 'brine_mirror', 'pine_overlook']) {
+      discoverUnmarkedSite(state.discovery, id, state.skiff);
+    }
+    state.discovery.toastTimer = 0;
     const t4 = getTowerById('tower_4');
     const deckY = getTerrainHeight(t4.x, t4.z) + t4.deckHeight;
     state.skiff.x = 18; state.skiff.z = -68; state.skiff.y = getTerrainHeight(18, -68);
-    state.skiff.heading = Math.PI * 1.22; state.skiff.anchored = true; state.skiff.sailBillow = 0.16;
-    state.foot.active = true; state.foot.x = t4.x - 2.3; state.foot.z = t4.z + 4.3; state.foot.y = deckY;
+    state.skiff.heading = Math.PI * 1.22; state.skiff.anchored = true; state.skiff.sailBillow = 0.16; state.skiff.rigLoad = 18;
+    state.skiff.localWindKt = 33; state.skiff.localWindStatus = 'steady';
+    state.foot.active = true; state.foot.kiteActive = false; state.foot.stamina = 86;
+    state.foot.x = t4.x - 2.3; state.foot.z = t4.z + 4.3; state.foot.y = deckY;
     state.foot.heading = Math.PI * 0.52; state.foot.pushAnim = 0.95; state.foot.nearbyTowerId = 'tower_4';
     state.player.x = state.foot.x; state.player.z = state.foot.z;
     state.forceShiftBanner = true; state.shiftBannerTimer = 999; state.routeTarget = { x: -245, z: 120 };
     state.camera.override = { pos: { x: t4.x + 17, y: deckY + 8.5, z: t4.z + 20 }, look: { x: t4.x - 41, y: deckY - 4.5, z: t4.z + 9 }, fov: 64 };
   } else if (shot === '3') {
-    // On-Foot Discovery & Biome Contrast: Shimmering twilight Salt Basin crystal mirror + glowing Glass Citadel spires!
     for (const id of ['red_streamer_cache', 'brass_compass_pit', 'brine_mirror', 'signal_kiln_4']) {
       discoverUnmarkedSite(state.discovery, id, state.skiff);
     }
@@ -159,9 +169,10 @@ function applyShotState(shot) {
     state.discovery.toastTimer = 999;
     recordExpeditionStep(state.task, 'Discovered Signal Kiln #4 on Salt Basin mirror via smoke plume.');
     state.skiff.x = kiln.x + 22; state.skiff.z = kiln.z + 18; state.skiff.y = getTerrainHeight(kiln.x + 22, kiln.z + 18);
-    state.skiff.heading = Math.PI * 1.1; state.skiff.anchored = true; state.skiff.sailBillow = 0.12;
+    state.skiff.heading = Math.PI * 1.1; state.skiff.anchored = true; state.skiff.sailBillow = 0.12; state.skiff.rigLoad = 10;
     state.skiff.localWindKt = 9; state.skiff.localWindStatus = 'lee_zone'; state.skiff.regionId = 'salt_basin';
-    state.foot.active = true; state.foot.x = kiln.x - 10.5; state.foot.z = kiln.z + 10.5;
+    state.foot.active = true; state.foot.kiteActive = false; state.foot.stamina = 78;
+    state.foot.x = kiln.x - 10.5; state.foot.z = kiln.z + 10.5;
     state.foot.y = getTerrainHeight(state.foot.x, state.foot.z); state.foot.heading = Math.PI * 0.72;
     state.player.x = state.foot.x; state.player.z = state.foot.z;
     state.task.activeTaskId = 'task_survey_kiln'; state.routeTarget = { x: kiln.x, z: kiln.z };
@@ -196,7 +207,7 @@ selectRoute(0);
 if (shotMode) applyShotState(shotMode);
 
 window.__GALEWRIGHT__ = {
-  getState: () => ({ shotMode, footActive: state.foot.active, atlasOpen: state.atlasOpen, windRegions: state.wind.regions, discoveredCount: state.discovery.discoveredIds.length, skiffSpeed: state.skiff.speed, rival: { x: state.rival.x, z: state.rival.z, speed: state.rival.speed, stalled: state.rival.stalled }, player: state.player }),
+  getState: () => ({ shotMode, footActive: state.foot.active, kiteActive: state.foot.kiteActive, rigLoad: state.skiff.rigLoad, stamina: state.foot.stamina, atlasOpen: state.atlasOpen, windRegions: state.wind.regions, discoveredCount: state.discovery.discoveredIds.length, skiffSpeed: state.skiff.speed, rival: { x: state.rival.x, z: state.rival.z, speed: state.rival.speed, stalled: state.rival.stalled }, player: state.player }),
   triggerTowerShift: (towerId = 'tower_4', notch = 1) => { setTowerNotchDirect(state.wind, state.towers, towerId, notch); state.shiftBannerTimer = 6.5; },
 };
 
@@ -210,7 +221,8 @@ function loop(ts) {
   if (!shotMode && !state.atlasOpen) {
     input.cameraYaw = state.camera.yaw;
     if (state.foot.active) {
-      stepFootCharacter(state.foot, state.skiff, input, dt);
+      if (state.foot.kiteActive) stepKiteGlide(state.foot, state.wind, input, dt, getSurfaceHeightWithTowers);
+      else stepFootCharacter(state.foot, state.skiff, input, dt);
       state.player.x = state.foot.x; state.player.z = state.foot.z;
       const w = sampleWindAt(state.foot.x, state.foot.z, state.wind);
       state.skiff.localWindKt = w.kt; state.skiff.localWindStatus = w.status;

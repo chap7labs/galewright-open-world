@@ -216,11 +216,17 @@ export function buildSteppeWorld(container) {
 
     footObj.root.visible = state.foot.active;
     if (state.foot.active) {
-      footObj.root.position.set(state.foot.x, state.foot.y, state.foot.z); footObj.root.rotation.y = state.foot.heading;
-      const sw = Math.sin(state.foot.walkCycle) * (state.foot.speed > 1 ? 0.55 : 0);
-      footObj.legL.rotation.x = sw; footObj.legR.rotation.x = -sw;
-      footObj.armL.rotation.x = state.foot.pushAnim > 0.05 ? -1.05 : -sw * 0.7;
-      footObj.armR.rotation.x = state.foot.pushAnim > 0.05 ? -1.05 : sw * 0.7;
+      const gliding = Boolean(state.foot.kiteActive);
+      footObj.root.position.set(state.foot.x, state.foot.y, state.foot.z);
+      footObj.root.rotation.order = 'YXZ';
+      footObj.root.rotation.set(gliding ? 0.24 : 0, state.foot.heading, 0);
+      const sw = gliding ? 0.18 : Math.sin(state.foot.walkCycle) * (state.foot.speed > 1 ? 0.55 : 0);
+      footObj.legL.rotation.x = sw; footObj.legR.rotation.x = gliding ? 0.32 : -sw;
+      footObj.armL.rotation.x = gliding ? -2.55 : state.foot.pushAnim > 0.05 ? -1.05 : -sw * 0.7;
+      footObj.armR.rotation.x = gliding ? -2.55 : state.foot.pushAnim > 0.05 ? -1.05 : sw * 0.7;
+      footObj.kiteWing.visible = gliding;
+      footObj.kiteFolded.visible = !gliding;
+      if (gliding) footObj.kiteWing.rotation.z = Math.sin(time * 3.5) * 0.06;
       const wHere = sampleWindAt(state.foot.x, state.foot.z, state.wind);
       footObj.scarf.rotation.set(-0.12, -(wHere.dirRad - state.foot.heading) * 0.18 + Math.sin(time * 6) * 0.15, Math.sin(time * 5) * 0.10);
     }

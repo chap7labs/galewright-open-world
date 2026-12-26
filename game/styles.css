@@ -62,18 +62,23 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .atlas-body { display: grid; grid-template-columns: minmax(380px,49%) 1fr; gap: 18px; flex: 1; min-height: 0; }
 .atlas-map-wrap { display: grid; place-items: center; border: 2px solid #6e4e2a; border-radius: 6px; overflow: hidden; background: #e3c874; }
 #atlas-canvas { width: 100%; height: 100%; max-width: 520px; max-height: 520px; aspect-ratio: 1/1; display: block; object-fit: contain; }
-.atlas-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.atlas-block h3 { margin: 0 0 6px; font-size: 11.5px; letter-spacing: 0.09em; color: var(--muted); border-bottom: 1px solid rgba(110,78,42,0.35); padding-bottom: 3px; }
-.corridor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.corridor-card { padding: 7px 10px; border-radius: 5px; border: 1.5px solid #9c7a48; background: #fff8e6; }
+.atlas-side { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.victory-banner { padding: 7px 10px; border-radius: 6px; background: linear-gradient(90deg,#2c1910,#522d12); border: 1.5px solid #f0b040; color: #fff6e0; box-shadow: 0 3px 10px rgba(24,14,10,0.28); }
+.vic-top { font: 800 11.5px system-ui, sans-serif; letter-spacing: 0.05em; color: #ffd97a; }
+.vic-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; font: 700 9.5px system-ui, sans-serif; }
+.vic-pills span { padding: 1.5px 6px; border-radius: 3px; background: rgba(255,244,218,0.14); border: 1px solid rgba(255,212,122,0.45); color: #fff3da; }
+.vic-pills .vic-rank { background: #e88818; border-color: #ffe299; color: #fffdf5; font-weight: 900; }
+.atlas-block h3 { margin: 0 0 5px; font-size: 11px; letter-spacing: 0.09em; color: var(--muted); border-bottom: 1px solid rgba(110,78,42,0.35); padding-bottom: 2px; }
+.corridor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.corridor-card { padding: 5px 9px; border-radius: 5px; border: 1.5px solid #9c7a48; background: #fff8e6; }
 .corridor-card.fast_lane { border-color: var(--fast); background: #fff0d4; } .corridor-card.lee_zone { border-color: var(--lee); background: #dde8f2; }
-.cor-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; } .cor-kt { font-size: 17px; font-weight: 800; }
-.cor-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; font: 700 10.5px system-ui, sans-serif; color: var(--muted); }
-.cor-pill { font-size: 9px; font-weight: 800; padding: 1.5px 5px; border-radius: 3px; background: var(--muted); color: #fff9eb; }
+.cor-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; } .cor-kt { font-size: 16px; font-weight: 800; }
+.cor-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 1px; font: 700 10px system-ui, sans-serif; color: var(--muted); }
+.cor-pill { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 3px; background: var(--muted); color: #fff9eb; }
 .corridor-card.fast_lane .cor-pill { background: var(--fast); } .corridor-card.lee_zone .cor-pill { background: var(--lee); }
-.relic-tags, .upgrade-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.relic-chip { font: 700 10.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 4px; background: #f8e5cc; border: 1px solid var(--crimson); color: #7e2018; }
+.relic-tags, .upgrade-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.relic-chip { font: 700 10px system-ui, sans-serif; padding: 2.5px 7px; border-radius: 4px; background: #f8e5cc; border: 1px solid var(--crimson); color: #7e2018; }
 .relic-chip.dim { border-color: #9e8868; color: var(--muted); background: #efe4cc; }
-.upg-chip { font: 700 10.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 4px; background: #e8dcc4; border: 1px solid #9e8868; color: var(--muted); }
+.upg-chip { font: 700 10px system-ui, sans-serif; padding: 2.5px 7px; border-radius: 4px; background: #e8dcc4; border: 1px solid #9e8868; color: var(--muted); }
 .upg-chip.active { background: #fff0cc; border-color: var(--fast); color: #8c4200; }
-.chronicle-list { margin: 0; padding-left: 16px; font: 500 12px/1.45 system-ui, sans-serif; color: var(--ink); }
+.chronicle-list { margin: 0; padding-left: 16px; font: 500 11.5px/1.38 system-ui, sans-serif; color: var(--ink); }

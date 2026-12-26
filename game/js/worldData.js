@@ -54,43 +54,38 @@ export const TOWERS = [
   ] },
 ];
 
-// Unmarked hidden discoveries — NEVER pre-marked as unlocked GPS pins on the map.
 export const DISCOVERIES = [
-  { id: 'signal_kiln_4', name: 'Signal Kiln #4', region: 'salt_basin', x: 125, z: 42, clue: 'smoke', clueLabel: 'Smoke Plume', note: 'Old courier brazier on the salt rim. Smoke once signaled calm debt.', bonus: '+8% Sail Trim', requiresLeeOrTower: false },
-  { id: 'red_streamer_cache', name: 'Ribbon Cairn', region: 'red_arch', x: -295, z: 185, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Woven pennant cache hung beneath the south arch lee.', bonus: 'Survey Entry', requiresLeeOrTower: true },
-  { id: 'canyon_roost', name: 'Kestrel Ledge', region: 'red_arch', x: -175, z: 245, clue: 'birds', clueLabel: 'Circling Birds', note: 'Thermal updraft above the Broken Aqueduct piers.', bonus: 'Updraft Lore', requiresLeeOrTower: false },
-  { id: 'silt_well', name: 'Ochre Cistern', region: 'red_arch', x: -395, z: 155, clue: 'smoke', clueLabel: 'Low Haze', note: 'Carved stone cistern sheltered from the western scour.', bonus: 'Survey Entry', requiresLeeOrTower: true },
-  { id: 'brass_compass_pit', name: 'Surveyor Camp', region: 'glass_citadel', x: -110, z: -205, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Faded brass alidade pointing straight at Tower #2.', bonus: 'Route Shortcut', requiresLeeOrTower: false },
-  { id: 'wind_harp_post', name: 'Steppe Wind-Harp', region: 'glass_citadel', x: -255, z: -210, clue: 'birds', clueLabel: 'Circling Birds', note: 'Strung bronze wires sing sharper whenever Citadel wind exceeds 38 KT.', bonus: 'Acoustic Clue', requiresLeeOrTower: false },
-  { id: 'ferry_logbox', name: 'Sunken Logbox', region: 'glass_citadel', x: -325, z: -135, clue: 'smoke', clueLabel: 'Drift Smoke', note: 'Brass manifest naming four balanced valleys before the towers.', bonus: 'World Lore', requiresLeeOrTower: true },
-  { id: 'salt_echo_bowl', name: 'Resonator Altar', region: 'salt_basin', x: 225, z: 165, clue: 'birds', clueLabel: 'Circling Birds', note: 'Walkable only when calm debt hushes the salt spray.', bonus: 'Calm Relic', requiresLeeOrTower: true },
-  { id: 'brine_mirror', name: 'Brine Mirror Camp', region: 'salt_basin', x: 185, z: 65, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Surveyors mark flat salt speed lines with dyed linen strips.', bonus: '+6% Salt Glide', requiresLeeOrTower: false },
-  { id: 'spire_reliquary', name: 'Whispering Alcove', region: 'salt_basin', x: 330, z: -10, clue: 'smoke', clueLabel: 'Incense Smoke', note: 'A limestone niche humming with redirected ridge air.', bonus: 'Survey Entry', requiresLeeOrTower: false },
-  { id: 'ridge_hermitage', name: 'Vane-Keeper Hut', region: 'vane_ridge', x: 190, z: -175, clue: 'smoke', clueLabel: 'Chimney Smoke', note: 'Ledger confirms: every knot gained steals a knot elsewhere.', bonus: 'Tower Blueprint', requiresLeeOrTower: false },
-  { id: 'pine_overlook', name: 'Bent-Pine Shrine', region: 'vane_ridge', x: 295, z: -265, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Prayer strips permanently bent toward the Salt Amphitheater.', bonus: 'World Lore', requiresLeeOrTower: false },
+  { id: 'signal_kiln_4', name: 'Signal Kiln #4', region: 'salt_basin', x: 125, z: 42, clue: 'smoke', clueLabel: 'Smoke Plume', note: 'Brazier on salt rim.', bonus: '+8% Sail Trim', requiresLeeOrTower: false },
+  { id: 'red_streamer_cache', name: 'Ribbon Cairn', region: 'red_arch', x: -295, z: 185, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Pennant cache under arch.', bonus: 'Survey Entry', requiresLeeOrTower: true },
+  { id: 'canyon_roost', name: 'Kestrel Ledge', region: 'red_arch', x: -175, z: 245, clue: 'birds', clueLabel: 'Circling Birds', note: 'Updraft above aqueduct.', bonus: 'Updraft Lore', requiresLeeOrTower: false },
+  { id: 'silt_well', name: 'Ochre Cistern', region: 'red_arch', x: -395, z: 155, clue: 'smoke', clueLabel: 'Low Haze', note: 'Sheltered stone cistern.', bonus: 'Survey Entry', requiresLeeOrTower: true },
+  { id: 'brass_compass_pit', name: 'Surveyor Camp', region: 'glass_citadel', x: -110, z: -205, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Alidade aimed at Tower #2.', bonus: 'Route Shortcut', requiresLeeOrTower: false },
+  { id: 'wind_harp_post', name: 'Steppe Wind-Harp', region: 'glass_citadel', x: -255, z: -210, clue: 'birds', clueLabel: 'Circling Birds', note: 'Sings above 38 KT.', bonus: 'Acoustic Clue', requiresLeeOrTower: false },
+  { id: 'ferry_logbox', name: 'Sunken Logbox', region: 'glass_citadel', x: -325, z: -135, clue: 'smoke', clueLabel: 'Drift Smoke', note: 'Four-valley wind ledger.', bonus: 'World Lore', requiresLeeOrTower: true },
+  { id: 'salt_echo_bowl', name: 'Resonator Altar', region: 'salt_basin', x: 225, z: 165, clue: 'birds', clueLabel: 'Circling Birds', note: 'Walkable in lee calm.', bonus: 'Calm Relic', requiresLeeOrTower: true },
+  { id: 'brine_mirror', name: 'Brine Mirror Camp', region: 'salt_basin', x: 185, z: 65, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Salt glide survey camp.', bonus: '+6% Salt Glide', requiresLeeOrTower: false },
+  { id: 'spire_reliquary', name: 'Whispering Alcove', region: 'salt_basin', x: 330, z: -10, clue: 'smoke', clueLabel: 'Incense Smoke', note: 'Humming limestone niche.', bonus: 'Survey Entry', requiresLeeOrTower: false },
+  { id: 'ridge_hermitage', name: 'Vane-Keeper Hut', region: 'vane_ridge', x: 190, z: -175, clue: 'smoke', clueLabel: 'Chimney Smoke', note: '124 KT conservation note.', bonus: 'Tower Blueprint', requiresLeeOrTower: false },
+  { id: 'pine_overlook', name: 'Bent-Pine Shrine', region: 'vane_ridge', x: 295, z: -265, clue: 'streamers', clueLabel: 'Red Streamers', note: 'Shrine bent toward salt.', bonus: 'World Lore', requiresLeeOrTower: false },
 ];
 
-// 3 distinct archetypes across 16 authored task instances.
 export const TASKS = [
-  // Archetype 1: Wind-Shaping / Tower Turning (4)
-  { id: 'task_shape_4', type: 'wind_shaping', title: 'Shape the Arch Fast Lane', targetId: 'tower_4', region: 'vane_ridge', desc: 'Dismount at Tower #4 and redirect wind to Red Arch.' },
-  { id: 'task_shape_1', type: 'wind_shaping', title: 'Vent Canyon Scour', targetId: 'tower_1', region: 'red_arch', desc: 'Turn Arch Tower #1 to clear a return draft.' },
-  { id: 'task_shape_2', type: 'wind_shaping', title: 'Open Citadel Slipstream', targetId: 'tower_2', region: 'glass_citadel', desc: 'Angle Tower #2 to feed the northern steppe.' },
-  { id: 'task_shape_3', type: 'wind_shaping', title: 'Relieve Salt Calm Debt', targetId: 'tower_3', region: 'salt_basin', desc: 'Restore flow to the Amphitheater via Tower #3.' },
-  // Archetype 2: Express Wind-Courier (6)
-  { id: 'task_courier_arch', type: 'courier', title: 'Brass Seals to Red Arch', targetId: 'great_red_arch', region: 'red_arch', timeLimit: 75, minWindKt: 42, desc: 'Ride a Fast Lane to Great Red Arch before seals warp.' },
-  { id: 'task_courier_citadel', type: 'courier', title: 'Glass Lenses to Citadel', targetId: 'glass_citadel', region: 'glass_citadel', timeLimit: 85, minWindKt: 32, desc: 'Deliver optics across the Golden Grass Steppe.' },
-  { id: 'task_courier_salt', type: 'courier', title: 'Resonance Mail to Basin', targetId: 'salt_amphitheater', region: 'salt_basin', timeLimit: 90, minWindKt: 26, desc: 'Cross the Salt Flats—beware calm debt stalls.' },
-  { id: 'task_courier_aqueduct', type: 'courier', title: 'Mortar Satchel to Viaduct', targetId: 'broken_aqueduct', region: 'red_arch', timeLimit: 80, minWindKt: 30, desc: 'Thread the canyon edge to Broken Aqueduct.' },
-  { id: 'task_courier_mast', type: 'courier', title: 'Linen Bolt to Ferry Mast', targetId: 'old_ferry_mast', region: 'glass_citadel', timeLimit: 95, minWindKt: 28, desc: 'Haul spare sailcloth to the northern mast.' },
-  { id: 'task_courier_spire', type: 'courier', title: 'Tuning Fork to Spire', targetId: 'whispering_spire', region: 'salt_basin', timeLimit: 90, minWindKt: 28, desc: 'Reach the eastern monolith before slack tide.' },
-  // Archetype 3: Unmarked Horizon Survey (4)
-  { id: 'task_survey_kiln', type: 'survey', title: 'Trace the Distant Smoke Plume', targetId: 'signal_kiln_4', region: 'red_arch', desc: 'Follow rising smoke near the Red Arch trail.' },
-  { id: 'task_survey_camp', type: 'survey', title: 'Inspect Red Streamers', targetId: 'brass_compass_pit', region: 'glass_citadel', desc: 'Divert off-route to fluttering cloth markers.' },
-  { id: 'task_survey_echo', type: 'survey', title: 'Follow Circling Salt Birds', targetId: 'salt_echo_bowl', region: 'salt_basin', desc: 'Enter the amphitheater on foot during calm air.' },
-  { id: 'task_survey_hut', type: 'survey', title: 'Log the Ridge Chimney', targetId: 'ridge_hermitage', region: 'vane_ridge', desc: 'Climb the pine plateau to trace chimney smoke.' },
-  { id: 'task_courier_kiln', type: 'courier', title: 'Amber Lamps to Salt Rim', targetId: 'signal_kiln', region: 'salt_basin', timeLimit: 80, minWindKt: 18, desc: 'Deliver lanterns to Signal Kiln #4 across hushed salt.' },
-  { id: 'task_survey_pine', type: 'survey', title: 'Trace the Bent-Pine Shrine', targetId: 'pine_overlook', region: 'vane_ridge', desc: 'Follow crimson cliff streamers along the high pine mesa.' },
+  { id: 'task_shape_4', type: 'wind_shaping', title: 'Shape the Arch Fast Lane', targetId: 'tower_4', region: 'vane_ridge', desc: 'Turn Tower #4 toward Red Arch.' },
+  { id: 'task_shape_1', type: 'wind_shaping', title: 'Vent Canyon Scour', targetId: 'tower_1', region: 'red_arch', desc: 'Turn Tower #1 for return draft.' },
+  { id: 'task_shape_2', type: 'wind_shaping', title: 'Open Citadel Slipstream', targetId: 'tower_2', region: 'glass_citadel', desc: 'Angle Tower #2 north.' },
+  { id: 'task_shape_3', type: 'wind_shaping', title: 'Relieve Salt Calm Debt', targetId: 'tower_3', region: 'salt_basin', desc: 'Restore Salt Basin flow.' },
+  { id: 'task_courier_arch', type: 'courier', title: 'Brass Seals to Red Arch', targetId: 'great_red_arch', region: 'red_arch', timeLimit: 75, minWindKt: 42, desc: 'Ride Fast Lane to Red Arch.' },
+  { id: 'task_courier_citadel', type: 'courier', title: 'Glass Lenses to Citadel', targetId: 'glass_citadel', region: 'glass_citadel', timeLimit: 85, minWindKt: 32, desc: 'Deliver optics to Citadel.' },
+  { id: 'task_courier_salt', type: 'courier', title: 'Resonance Mail to Basin', targetId: 'salt_amphitheater', region: 'salt_basin', timeLimit: 90, minWindKt: 26, desc: 'Cross Salt Flats safely.' },
+  { id: 'task_courier_aqueduct', type: 'courier', title: 'Mortar Satchel to Viaduct', targetId: 'broken_aqueduct', region: 'red_arch', timeLimit: 80, minWindKt: 30, desc: 'Reach Broken Aqueduct.' },
+  { id: 'task_courier_mast', type: 'courier', title: 'Linen Bolt to Ferry Mast', targetId: 'old_ferry_mast', region: 'glass_citadel', timeLimit: 95, minWindKt: 28, desc: 'Haul cloth to Ferry Mast.' },
+  { id: 'task_courier_spire', type: 'courier', title: 'Tuning Fork to Spire', targetId: 'whispering_spire', region: 'salt_basin', timeLimit: 90, minWindKt: 28, desc: 'Reach Whispering Spire.' },
+  { id: 'task_survey_kiln', type: 'survey', title: 'Trace the Distant Smoke Plume', targetId: 'signal_kiln_4', region: 'red_arch', desc: 'Follow smoke near Salt rim.' },
+  { id: 'task_survey_camp', type: 'survey', title: 'Inspect Red Streamers', targetId: 'brass_compass_pit', region: 'glass_citadel', desc: 'Trace fluttering cloth.' },
+  { id: 'task_survey_echo', type: 'survey', title: 'Follow Circling Salt Birds', targetId: 'salt_echo_bowl', region: 'salt_basin', desc: 'Enter basin on foot.' },
+  { id: 'task_survey_hut', type: 'survey', title: 'Log the Ridge Chimney', targetId: 'ridge_hermitage', region: 'vane_ridge', desc: 'Climb pine plateau.' },
+  { id: 'task_courier_kiln', type: 'courier', title: 'Amber Lamps to Salt Rim', targetId: 'signal_kiln', region: 'salt_basin', timeLimit: 80, minWindKt: 18, desc: 'Deliver lamps to Kiln #4.' },
+  { id: 'task_survey_pine', type: 'survey', title: 'Trace the Bent-Pine Shrine', targetId: 'pine_overlook', region: 'vane_ridge', desc: 'Follow cliff streamers.' },
 ];
 
 export function getRegionById(id) {

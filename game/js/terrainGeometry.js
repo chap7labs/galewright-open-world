@@ -97,13 +97,13 @@ export function buildTerrainMesh(textures) {
   function updateTint(windState, preset = 'sunset') {
     const saltLee = windState.regions.salt_basin.status === 'lee_zone', archFast = windState.regions.red_arch.status === 'fast_lane';
     const attr = geo.attributes.color, cLee = new THREE.Color(preset === 'saltTwilight' ? '#70c4e2' : '#408cb8'), cFast = new THREE.Color('#ffaa3b');
-    const cAlp = new THREE.Color('#7ca85c'), cLime = new THREE.Color('#e6cd9c'), cCool = new THREE.Color('#6a8fb0');
+    const cAlp = new THREE.Color('#4d8a42'), cTerra = new THREE.Color('#c86438'), cCool = new THREE.Color('#6a8fb0');
     for (let i = 0; i < attr.count; i++) {
       let r = baseCols[i * 3], g = baseCols[i * 3 + 1], b = baseCols[i * 3 + 2];
       if (preset === 'alpineDay') {
-        const gK = (1 - saltWeights[i]) * (1 - archWeights[i] * 0.72) * 0.48;
+        const gK = (1 - saltWeights[i]) * (1 - archWeights[i] * 0.78) * 0.56;
         r = r * (1 - gK) + cAlp.r * gK; g = g * (1 - gK) + cAlp.g * gK; b = b * (1 - gK) + cAlp.b * gK;
-        r = r * 0.82 + cLime.r * 0.18; g = g * 0.82 + cLime.g * 0.18; b = b * 0.82 + cLime.b * 0.18;
+        if (archWeights[i] > 0.1) { const tK = archWeights[i] * 0.42; r = r * (1 - tK) + cTerra.r * tK; g = g * (1 - tK) + cTerra.g * tK; b = b * (1 - tK) + cTerra.b * tK; }
       } else if (preset === 'saltTwilight') {
         const sK = 0.34 + saltWeights[i] * 0.36;
         r = r * (1 - sK) + cCool.r * sK; g = g * (1 - sK) + cCool.g * sK; b = b * (1 - sK) + cCool.b * sK;

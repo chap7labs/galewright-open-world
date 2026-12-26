@@ -9,11 +9,8 @@ export function createTaskState() {
     completedIds: [],
     selectedRouteIndex: 0,
     chronicle: ['Entered Golden Steppe racing Rival Vex toward Great Red Arch.'],
-    day: 1,
-    maxDays: 3,
-    leadSec: 44,
-    raceClockSec: 222,
-    courierTimer: 75,
+    day: 1, maxDays: 3, leadSec: 44, stageCleared: false, clearTimeStr: '02:18',
+    raceClockSec: 222, courierTimer: 75,
   };
 }
 
@@ -67,6 +64,11 @@ export function updateTaskProgress(taskState, playerX, playerZ, windState, disco
     taskState.courierTimer = Math.max(0, taskState.courierTimer - dt);
     if (Math.hypot(playerX - lm.x, playerZ - lm.z) < 42) {
       taskState.completedIds.push(active.id);
+      if (active.id === 'task_courier_arch') {
+        taskState.stageCleared = true;
+        const el = Math.max(1, Math.round(222 - taskState.raceClockSec));
+        taskState.clearTimeStr = `${String(Math.floor(el / 60)).padStart(2, '0')}:${String(el % 60).padStart(2, '0')}`;
+      }
       recordExpeditionStep(taskState, `Completed race leg: ${active.title}.`);
       advanceNextTask(taskState);
     }

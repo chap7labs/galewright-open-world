@@ -105,7 +105,7 @@ export function buildSteppeWorld(container) {
 
   const PRESETS = {
     sunset: { bg: '#d97852', fog: '#df8e5e', dens: 0.00072, exp: 1.18, hSky: '#f5a87a', hGnd: '#31476e', hInt: 0.92, sCol: '#ffbe66', sInt: 2.65, sPos: [-220, 128, -360], rCol: '#6aa8de', rInt: 0.88, z: '#212a54', m: '#8e3b5a', co: '#df6840', ho: '#ffd37a', sDir: [-0.34, 0.14, -0.93], sTint: '#ffc76b', rays: 0.22 },
-    alpineDay: { bg: '#7ec0f2', fog: '#a8d6f4', dens: 0.00046, exp: 1.24, hSky: '#d4efff', hGnd: '#7c9660', hInt: 1.32, sCol: '#fff7e0', sInt: 2.95, sPos: [210, 260, 190], rCol: '#88ccff', rInt: 1.05, z: '#1a68c4', m: '#4da4ec', co: '#a6dcf8', ho: '#fff2cc', sDir: [-0.45, 0.36, -0.82], sTint: '#fff2c4', rays: 0.06 },
+    alpineDay: { bg: '#6eb4ee', fog: '#98c8ee', dens: 0.00044, exp: 1.14, hSky: '#b6e2ff', hGnd: '#384c3a', hInt: 0.72, sCol: '#ffe2a2', sInt: 3.20, sPos: [-260, 158, 210], rCol: '#6cb4ec', rInt: 0.56, z: '#1660be', m: '#449be8', co: '#9ad6f8', ho: '#ffefc4', sDir: [-0.45, 0.34, -0.82], sTint: '#ffe8a8', rays: 0.08 },
     saltTwilight: { bg: '#4e96be', fog: '#6eb8d6', dens: 0.00056, exp: 1.24, hSky: '#a8ecff', hGnd: '#487a9e', hInt: 1.28, sCol: '#d6f4ff', sInt: 2.35, sPos: [220, 175, 210], rCol: '#8ce2f8', rInt: 1.12, z: '#162d5e', m: '#266b9c', co: '#62c2da', ho: '#eaf7f0', sDir: [-0.38, 0.18, -0.90], sTint: '#b8f0ff', rays: 0.0 },
   };
 
@@ -134,9 +134,9 @@ export function buildSteppeWorld(container) {
       for (const p of getWindRibbonPaths(windState, 20)) {
         if (p.points.length < 3) continue;
         const vecs = p.points.map((pt, idx) => new THREE.Vector3(pt.x, getTerrainHeight(pt.x, pt.z) + (p.status === 'fast_lane' ? 4.8 : 3.2) + Math.sin(idx * 0.6 + p.id) * 1.1, pt.z));
-        const rad = p.status === 'fast_lane' ? 0.56 : p.status === 'lee_zone' ? 0.20 : 0.24;
-        const col = p.status === 'fast_lane' ? '#ffd056' : p.status === 'lee_zone' ? '#5ec2e8' : '#fce0ba';
-        const op = p.status === 'fast_lane' ? 0.88 : p.status === 'lee_zone' ? 0.26 : 0.28;
+        const rad = p.status === 'fast_lane' ? (activePreset === 'alpineDay' ? 0.78 : 0.60) : p.status === 'lee_zone' ? 0.20 : 0.24;
+        const col = p.status === 'fast_lane' ? (activePreset === 'alpineDay' ? '#fff2a6' : '#ffd056') : p.status === 'lee_zone' ? '#5ec2e8' : '#fce0ba';
+        const op = p.status === 'fast_lane' ? 0.92 : p.status === 'lee_zone' ? 0.26 : 0.28;
         const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vecs), 26, rad, 5, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }));
         ribbonGroup.add(mesh); ribbonMeshes.push({ mesh, status: p.status, phase: p.id * 0.85, baseOp: op });
       }
@@ -159,7 +159,8 @@ export function buildSteppeWorld(container) {
     renderWindStreams(state.wind, time);
     const archKt = state.wind.regions.red_arch.kt;
     lm.archTurbine.rotation.z += dt * (0.5 + archKt * 0.045);
-    lm.cataracts.forEach((c, idx) => { c.visible = archKt >= 40; c.material.opacity = 0.52 + 0.22 * Math.sin(time * 4.0 + idx); });
+    if (lm.outpostRotor) lm.outpostRotor.rotation.z += dt * (0.35 + archKt * 0.032);
+    lm.cataracts.forEach((c, idx) => { c.visible = archKt >= 40; c.material.color.set(activePreset === 'alpineDay' ? '#fff4b8' : idx % 2 === 0 ? '#ffe184' : '#ffaa33'); c.material.opacity = (activePreset === 'alpineDay' ? 0.78 : 0.56) + 0.20 * Math.sin(time * 4.0 + idx); });
     lm.trailVanes.forEach((v, idx) => { v.rotation.y = Math.sin(time * 2.5 + idx) * 0.16 - 0.55; });
 
     for (const t of TOWERS) {
@@ -212,6 +213,11 @@ export function buildSteppeWorld(container) {
     skiffObj.helmWheel.rotation.z = -state.skiff.angularVel * 0.8;
     skiffObj.tellFlag.rotation.y = -(state.skiff.localWindDirRad - state.skiff.heading) + Math.sin(time * 7) * 0.14;
     skiffObj.seatedRider.visible = !state.foot.active; skiffObj.anchorPin.visible = state.skiff.anchored;
+    if (skiffObj.wakeGroup) {
+      const spNorm = Math.max(0, Math.min(1, (state.skiff.speed - 8) / 22));
+      skiffObj.wakeGroup.visible = !state.skiff.anchored && spNorm > 0.08;
+      skiffObj.wakeGroup.scale.set(0.75 + spNorm * 0.35, 0.7 + spNorm * 0.4, 0.65 + spNorm * 0.5);
+    }
 
     if (state.rival) {
       rivalObj.root.position.set(state.rival.x, state.rival.y + 0.35, state.rival.z);

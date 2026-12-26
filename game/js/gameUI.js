@@ -21,7 +21,7 @@ export function createGameUI(rootEl, callbacks) {
 <div id="prompt-interact" class="parchment-panel interact-prompt hidden"></div>
 <div id="toast-discovery" class="parchment-panel discovery-toast hidden"></div>
 <div id="banner-lee-hazard" class="hazard-banner hidden"></div>
-<div id="modal-atlas" class="atlas-overlay hidden"><div class="atlas-sheet parchment-panel"><div class="atlas-header"><div><h2>EXPEDITION WIND ATLAS &amp; LEDGER</h2><div class="atlas-sub" id="atlas-sub-line"></div></div><button id="btn-close-atlas" class="close-btn" type="button">[M] CLOSE</button></div><div class="atlas-body"><div class="atlas-map-wrap"><canvas id="atlas-canvas" width="520" height="520"></canvas></div><div class="atlas-side"><div class="atlas-block"><h3>CAUSAL WIND BUDGET (${TOTAL_WIND_BUDGET_KT} KT CONSERVED)</h3><div id="atlas-corridors" class="corridor-grid"></div></div><div class="atlas-block"><h3>RELICS &amp; UNMARKED DISCOVERIES (<span id="atlas-disc-num">0/12</span>)</h3><div id="atlas-relics" class="relic-tags"></div></div><div class="atlas-block"><h3>3-MODE RIG &amp; TRAVERSAL UPGRADES</h3><div id="atlas-upgrades" class="upgrade-row"></div></div><div class="atlas-block"><h3>ACTIVE RACE &amp; CONTRACTS (<span id="atlas-contract-num">0/16</span>)</h3><ul id="atlas-chronicle" class="chronicle-list"></ul></div></div></div></div></div>`;
+<div id="modal-atlas" class="atlas-overlay hidden"><div class="atlas-sheet parchment-panel"><div class="atlas-header"><div><h2>EXPEDITION WIND ATLAS &amp; LEDGER</h2><div class="atlas-sub" id="atlas-sub-line"></div></div><button id="btn-close-atlas" class="close-btn" type="button">[M] CLOSE</button></div><div class="atlas-body"><div class="atlas-map-wrap"><canvas id="atlas-canvas" width="520" height="520"></canvas></div><div class="atlas-side"><div id="atlas-victory" class="victory-banner hidden"></div><div class="atlas-block"><h3>CAUSAL WIND BUDGET (${TOTAL_WIND_BUDGET_KT} KT CONSERVED)</h3><div id="atlas-corridors" class="corridor-grid"></div></div><div class="atlas-block"><h3>RELICS &amp; UNMARKED DISCOVERIES (<span id="atlas-disc-num">0/12</span>)</h3><div id="atlas-relics" class="relic-tags"></div></div><div class="atlas-block"><h3>3-MODE RIG &amp; TRAVERSAL UPGRADES</h3><div id="atlas-upgrades" class="upgrade-row"></div></div><div class="atlas-block"><h3>ACTIVE RACE &amp; CONTRACTS (<span id="atlas-contract-num">0/16</span>)</h3><ul id="atlas-chronicle" class="chronicle-list"></ul></div></div></div></div></div>`;
 
   const q = (s) => rootEl.querySelector(s);
   const elTopBar = q('#hud-top-bar'), elScope = q('#hud-scope-strip');
@@ -31,7 +31,7 @@ export function createGameUI(rootEl, callbacks) {
   const elGaugeFast = q('#ui-gauge-fast'), elGaugeLee = q('#ui-gauge-lee'), elBarFast = q('#ui-bar-fast'), elBarLee = q('#ui-bar-lee');
   const elCallouts = q('#world-callouts'), elRoutes = q('#ui-route-list');
   const elShift = q('#banner-wind-shift'), elPrompt = q('#prompt-interact'), elToast = q('#toast-discovery'), elHazard = q('#banner-lee-hazard');
-  const elAtlasModal = q('#modal-atlas'), elAtlasSub = q('#atlas-sub-line'), elCorridors = q('#atlas-corridors');
+  const elAtlasModal = q('#modal-atlas'), elAtlasSub = q('#atlas-sub-line'), elVictory = q('#atlas-victory'), elCorridors = q('#atlas-corridors');
   const elRelics = q('#atlas-relics'), elUpgrades = q('#atlas-upgrades'), elDiscNum = q('#atlas-disc-num'), elContractNum = q('#atlas-contract-num'), elChronicle = q('#atlas-chronicle');
   const minimapCanvas = q('#minimap-canvas'), atlasCanvas = q('#atlas-canvas');
 
@@ -118,6 +118,10 @@ export function createGameUI(rootEl, callbacks) {
       renderWindAtlas(atlasCanvas, state);
       const stats = computeCorridorStats(state.wind);
       elAtlasSub.textContent = `1:1 Topographic Elevation · 3 MODES (SKIFF · FOOT · KITE) · DAY ${state.task.day ?? 1}/${state.task.maxDays ?? 3} · ${contractsDone}/${TASKS.length} CONTRACTS · ${relicsDone}/${DISCOVERIES.length} RELICS · ${towersDone}/4 TOWERS · ${TOTAL_WIND_BUDGET_KT} KT Conserved`;
+      if (state.task.stageCleared) {
+        elVictory.classList.remove('hidden');
+        elVictory.innerHTML = `<div class="vic-top">★ STAGE CLEARED · GREAT RED ARCH REACHED · ${state.task.clearTimeStr ?? '02:18'} · BEAT VEX BY ${state.task.leadSec ?? 44}s</div><div class="vic-pills"><span>12/12 LANDMARKS</span><span>${towersDone}/4 TOWERS</span><span>${contractsDone}/${TASKS.length} CONTRACTS</span><span>${relicsDone}/${DISCOVERIES.length} RELICS</span><span class="vic-rank">RANK S</span></div>`;
+      } else elVictory.classList.add('hidden');
       elCorridors.innerHTML = REGIONS.map((reg) => {
         const r = state.wind.regions[reg.id];
         return `<div class="corridor-card ${r.status}"><div class="cor-top"><strong>${reg.shortName}</strong><span class="cor-kt">${r.kt} KT</span></div><div class="cor-bot"><span>${r.baseKt}→${r.kt} KT</span><span class="cor-pill">${r.status === 'fast_lane' ? 'FAST LANE' : r.status === 'lee_zone' ? 'LEE DEBT' : 'STEADY'}</span></div></div>`;

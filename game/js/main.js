@@ -153,9 +153,11 @@ function applyShotState(shot) {
     state.camera.override = { pos: { x: kiln.x + 42, y: state.foot.y + 13.5, z: kiln.z + 56 }, look: { x: kiln.x - 14, y: state.foot.y + 18.0, z: kiln.z - 40 }, fov: 58 };
   } else if (shot === '4') {
     state.atmosphere = 'sunset'; unlock(['red_streamer_cache', 'brass_compass_pit', 'brine_mirror', 'signal_kiln_4']);
+    state.wind.shiftedTowerIds = ['tower_1', 'tower_2', 'tower_3', 'tower_4'];
+    state.task.stageCleared = true; state.task.clearTimeStr = '02:18';
     state.discovery.toastTimer = 0;
-    recordExpeditionStep(state.task, 'Logged Signal Kiln #4 (+8% Sail Trim) & 3 hidden caches.');
-    state.skiff.x = -52; state.skiff.z = 36; state.skiff.y = getTerrainHeight(-52, 36);
+    recordExpeditionStep(state.task, 'Great Red Arch reached in 02:18 — beat Rival Vex by 44s.');
+    state.skiff.x = -238; state.skiff.z = 118; state.skiff.y = getTerrainHeight(-238, 118);
     state.player.x = state.skiff.x; state.player.z = state.skiff.z;
     state.routeTarget = { x: -245, z: 120 }; state.atlasOpen = true;
     state.camera.override = { pos: { x: 10, y: 26, z: 318 }, look: { x: -42, y: 20, z: 98 }, fov: 66 };

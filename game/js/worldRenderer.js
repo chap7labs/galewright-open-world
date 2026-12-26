@@ -24,43 +24,42 @@ export function buildSteppeWorld(container) {
   const camera = new THREE.PerspectiveCamera(56, (container.clientWidth || 1280) / (container.clientHeight || 800), 0.5, 2200);
   const tex = createSteppeTextures();
 
-  // Golden-Hour Sunset Lighting: low molten-amber sun + cool twilight shadow bounce & rim
-  scene.add(new THREE.HemisphereLight('#f5a87a', '#31476e', 0.92));
   const sun = new THREE.DirectionalLight('#ffbe66', 2.65);
+  const hemi = new THREE.HemisphereLight('#f5a87a', '#31476e', 0.92);
+  scene.add(hemi);
   sun.position.set(-220, 128, -360); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 20; sun.shadow.camera.far = 1150;
   sun.shadow.camera.left = -440; sun.shadow.camera.right = 440; sun.shadow.camera.top = 440; sun.shadow.camera.bottom = -440;
   sun.shadow.bias = -0.0005; scene.add(sun);
   const rim = new THREE.DirectionalLight('#6aa8de', 0.88); rim.position.set(260, 115, 240); scene.add(rim);
 
-  // Layered twilight-to-molten-gold sunset sky dome with solar corona
-  const sunDir = new THREE.Vector3(-0.34, 0.14, -0.93).normalize();
+  // Dynamic biome/time-of-day sky dome (sunset | alpineDay | saltTwilight)
+  const skyUniforms = {
+    zenith: { value: new THREE.Color('#212a54') },
+    midSky: { value: new THREE.Color('#8e3b5a') },
+    coral: { value: new THREE.Color('#df6840') },
+    horizon: { value: new THREE.Color('#ffd37a') },
+    sunDir: { value: new THREE.Vector3(-0.34, 0.14, -0.93).normalize() },
+    sunTint: { value: new THREE.Color('#ffc76b') },
+  };
   scene.add(new THREE.Mesh(
     new THREE.SphereGeometry(1480, 36, 24),
     new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false,
-      uniforms: {
-        zenith: { value: new THREE.Color('#212a54') },
-        midSky: { value: new THREE.Color('#8e3b5a') },
-        coral: { value: new THREE.Color('#df6840') },
-        horizon: { value: new THREE.Color('#ffd37a') },
-        sunDir: { value: sunDir },
-      },
+      side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
       vertexShader: 'varying vec3 vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vD=normalize(w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
-      fragmentShader: `uniform vec3 zenith,midSky,coral,horizon,sunDir; varying vec3 vD;
+      fragmentShader: `uniform vec3 zenith,midSky,coral,horizon,sunDir,sunTint; varying vec3 vD;
         void main(){
           float h=max(0.0,vD.y);
           vec3 c=mix(horizon,coral,smoothstep(0.0,0.16,h));
           c=mix(c,midSky,smoothstep(0.14,0.38,h));
           c=mix(c,zenith,smoothstep(0.34,0.78,h));
           float sd=max(0.0,dot(normalize(vD),sunDir));
-          c+=vec3(1.0,0.78,0.42)*pow(sd,10.0)*0.48+vec3(1.0,0.95,0.78)*pow(sd,120.0)*0.9;
+          c+=sunTint*pow(sd,10.0)*0.48+vec3(1.0,0.97,0.88)*pow(sd,120.0)*0.9;
           gl_FragColor=vec4(c,1.0);
         }`,
     })
   ));
 
-  // Soft feathered golden-hour god-rays slanting down across the canyon skyline
   const rayC = document.createElement('canvas'); rayC.width = 64; rayC.height = 128;
   const rctx = rayC.getContext('2d');
   const rg = rctx.createLinearGradient(0, 0, 64, 0);
@@ -70,24 +69,18 @@ export function buildSteppeWorld(container) {
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.35, 'rgba(0,0,0,1)'); vg.addColorStop(1, 'rgba(0,0,0,0)');
   rctx.globalCompositeOperation = 'destination-in'; rctx.fillStyle = vg; rctx.fillRect(0, 0, 64, 128);
   const rayTex = new THREE.CanvasTexture(rayC);
-  for (let i = 0; i < 3; i++) {
-    const ray = new THREE.Mesh(
-      new THREE.PlaneGeometry(86, 460),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, fog: false })
-    );
-    ray.position.set(-220 + i * 118, 125, -340);
-    ray.rotation.set(0.12, 0.15, -0.34 + i * 0.06);
-    scene.add(ray);
-  }
+  const rayMeshes = [0, 1, 2].map((i) => {
+    const ray = new THREE.Mesh(new THREE.PlaneGeometry(86, 460), new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+    ray.position.set(-220 + i * 118, 125, -340); ray.rotation.set(0.12, 0.15, -0.34 + i * 0.06); scene.add(ray); return ray;
+  });
 
   const terrain = buildTerrainMesh(tex);
   scene.add(terrain.mesh, terrain.saltPan);
 
-  // Twilight slate-blue calm mist & drooping banners inside sunken Salt Basin (warm-vs-cool contrast!)
   const leeMistGroup = new THREE.Group();
-  const mistA = new THREE.Mesh(new THREE.CircleGeometry(182, 44), new THREE.MeshBasicMaterial({ color: '#274c74', transparent: true, opacity: 0.30, depthWrite: false }));
+  const mistA = new THREE.Mesh(new THREE.CircleGeometry(182, 44), new THREE.MeshBasicMaterial({ color: '#3ea2d4', transparent: true, opacity: 0.28, depthWrite: false }));
   mistA.rotation.x = -Math.PI / 2; mistA.position.set(195, -0.4, 125);
-  const mistB = new THREE.Mesh(new THREE.CircleGeometry(132, 36), new THREE.MeshBasicMaterial({ color: '#47729c', transparent: true, opacity: 0.20, depthWrite: false }));
+  const mistB = new THREE.Mesh(new THREE.CircleGeometry(132, 36), new THREE.MeshBasicMaterial({ color: '#6ad0f2', transparent: true, opacity: 0.22, depthWrite: false }));
   mistB.rotation.x = -Math.PI / 2; mistB.position.set(195, 2.2, 125);
   leeMistGroup.add(mistA, mistB);
   const limpBanners = buildLimpLeeBanners(leeMistGroup);
@@ -108,10 +101,32 @@ export function buildSteppeWorld(container) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 7, 7), new THREE.MeshBasicMaterial({ color: '#f3c084', transparent: true, opacity: 0 }));
     m.visible = false; scene.add(m); return { mesh: m, life: 0, vx: 0, vy: 0, vz: 0 };
   });
-  let dustIdx = 0, lastSig = '', ribbonMeshes = [];
+  let dustIdx = 0, lastSig = '', ribbonMeshes = [], activePreset = 'sunset';
+
+  const PRESETS = {
+    sunset: { bg: '#d97852', fog: '#df8e5e', dens: 0.00072, exp: 1.18, hSky: '#f5a87a', hGnd: '#31476e', hInt: 0.92, sCol: '#ffbe66', sInt: 2.65, sPos: [-220, 128, -360], rCol: '#6aa8de', rInt: 0.88, z: '#212a54', m: '#8e3b5a', co: '#df6840', ho: '#ffd37a', sDir: [-0.34, 0.14, -0.93], sTint: '#ffc76b', rays: 0.22 },
+    alpineDay: { bg: '#7ec0f2', fog: '#a8d6f4', dens: 0.00046, exp: 1.24, hSky: '#d4efff', hGnd: '#7c9660', hInt: 1.32, sCol: '#fff7e0', sInt: 2.95, sPos: [210, 260, 190], rCol: '#88ccff', rInt: 1.05, z: '#1a68c4', m: '#4da4ec', co: '#a6dcf8', ho: '#fff2cc', sDir: [-0.45, 0.36, -0.82], sTint: '#fff2c4', rays: 0.06 },
+    saltTwilight: { bg: '#4e96be', fog: '#6eb8d6', dens: 0.00056, exp: 1.24, hSky: '#a8ecff', hGnd: '#487a9e', hInt: 1.28, sCol: '#d6f4ff', sInt: 2.35, sPos: [220, 175, 210], rCol: '#8ce2f8', rInt: 1.12, z: '#162d5e', m: '#266b9c', co: '#62c2da', ho: '#eaf7f0', sDir: [-0.38, 0.18, -0.90], sTint: '#b8f0ff', rays: 0.0 },
+  };
+
+  function setAtmosphere(name = 'sunset') {
+    const p = PRESETS[name] ?? PRESETS.sunset;
+    if (name === activePreset && lastSig) return;
+    activePreset = name;
+    scene.background.set(p.bg); scene.fog.color.set(p.fog); scene.fog.density = p.dens;
+    renderer.toneMappingExposure = p.exp;
+    hemi.color.set(p.hSky); hemi.groundColor.set(p.hGnd); hemi.intensity = p.hInt;
+    sun.color.set(p.sCol); sun.intensity = p.sInt; sun.position.set(...p.sPos);
+    rim.color.set(p.rCol); rim.intensity = p.rInt;
+    skyUniforms.zenith.value.set(p.z); skyUniforms.midSky.value.set(p.m);
+    skyUniforms.coral.value.set(p.co); skyUniforms.horizon.value.set(p.ho);
+    skyUniforms.sunDir.value.set(...p.sDir).normalize(); skyUniforms.sunTint.value.set(p.sTint);
+    for (const r of rayMeshes) { r.visible = p.rays > 0; r.material.opacity = p.rays; }
+    lastSig = '';
+  }
 
   function renderWindStreams(windState, time) {
-    const sig = Object.values(windState.regions).map((r) => `${r.id}:${r.kt}:${r.dirDeg}`).join('|');
+    const sig = activePreset + '|' + Object.values(windState.regions).map((r) => `${r.id}:${r.kt}:${r.dirDeg}`).join('|');
     if (sig !== lastSig) {
       lastSig = sig;
       while (ribbonGroup.children.length) ribbonGroup.remove(ribbonGroup.children[0]);
@@ -119,13 +134,13 @@ export function buildSteppeWorld(container) {
       for (const p of getWindRibbonPaths(windState, 20)) {
         if (p.points.length < 3) continue;
         const vecs = p.points.map((pt, idx) => new THREE.Vector3(pt.x, getTerrainHeight(pt.x, pt.z) + (p.status === 'fast_lane' ? 4.8 : 3.2) + Math.sin(idx * 0.6 + p.id) * 1.1, pt.z));
-        const rad = p.status === 'fast_lane' ? 0.52 : p.status === 'lee_zone' ? 0.20 : 0.24;
-        const col = p.status === 'fast_lane' ? '#ffd056' : p.status === 'lee_zone' ? '#5e8eb8' : '#fce0ba';
-        const op = p.status === 'fast_lane' ? 0.84 : p.status === 'lee_zone' ? 0.24 : 0.28;
+        const rad = p.status === 'fast_lane' ? 0.56 : p.status === 'lee_zone' ? 0.20 : 0.24;
+        const col = p.status === 'fast_lane' ? '#ffd056' : p.status === 'lee_zone' ? '#5ec2e8' : '#fce0ba';
+        const op = p.status === 'fast_lane' ? 0.88 : p.status === 'lee_zone' ? 0.26 : 0.28;
         const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vecs), 26, rad, 5, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }));
         ribbonGroup.add(mesh); ribbonMeshes.push({ mesh, status: p.status, phase: p.id * 0.85, baseOp: op });
       }
-      terrain.updateTint(windState);
+      terrain.updateTint(windState, activePreset);
       const saltLee = windState.regions.salt_basin.status === 'lee_zone';
       mistA.visible = saltLee; mistB.visible = saltLee;
       for (const b of limpBanners) b.flag.rotation.z = saltLee ? -1.32 : -0.18;
@@ -140,6 +155,7 @@ export function buildSteppeWorld(container) {
   }
 
   function updateWorld(state, time, dt) {
+    setAtmosphere(state.atmosphere ?? 'sunset');
     renderWindStreams(state.wind, time);
     const archKt = state.wind.regions.red_arch.kt;
     lm.archTurbine.rotation.z += dt * (0.5 + archKt * 0.045);
@@ -188,7 +204,7 @@ export function buildSteppeWorld(container) {
       if (c.glowRing) c.glowRing.visible = !found || c.id === state.discovery.lastToast?.id;
     }
 
-    // Player sculpted Land-Skiff + dual outrigger sunset wake
+    // Player sculpted Land-Skiff + dual outrigger wake
     skiffObj.root.position.set(state.skiff.x, state.skiff.y + 0.35, state.skiff.z);
     skiffObj.root.rotation.order = 'YXZ'; skiffObj.root.rotation.set(state.skiff.pitchRad, state.skiff.heading, state.skiff.heelRad);
     skiffObj.sailPivot.rotation.y = state.skiff.sailTrimRad; skiffObj.jibPivot.rotation.y = state.skiff.sailTrimRad * 0.82;
@@ -197,13 +213,11 @@ export function buildSteppeWorld(container) {
     skiffObj.tellFlag.rotation.y = -(state.skiff.localWindDirRad - state.skiff.heading) + Math.sin(time * 7) * 0.14;
     skiffObj.seatedRider.visible = !state.foot.active; skiffObj.anchorPin.visible = state.skiff.anchored;
 
-    // Rival VEX dark crimson-obsidian skiff (visibly slack sail when stalled in Lee Zone!)
     if (state.rival) {
       rivalObj.root.position.set(state.rival.x, state.rival.y + 0.35, state.rival.z);
       rivalObj.root.rotation.order = 'YXZ'; rivalObj.root.rotation.set(state.rival.pitchRad, state.rival.heading, state.rival.heelRad);
       rivalObj.sailPivot.rotation.y = state.rival.sailTrimRad;
-      rivalObj.sailMesh.scale.z = 0.25 + state.rival.sailBillow * 0.85;
-      rivalObj.jibMesh.scale.z = 0.22 + state.rival.sailBillow * 0.65;
+      rivalObj.sailMesh.scale.z = 0.25 + state.rival.sailBillow * 0.85; rivalObj.jibMesh.scale.z = 0.22 + state.rival.sailBillow * 0.65;
       rivalObj.tellFlag.rotation.z = state.rival.stalled ? -0.92 : 0;
     }
 
@@ -218,14 +232,12 @@ export function buildSteppeWorld(container) {
     if (state.foot.active) {
       const gliding = Boolean(state.foot.kiteActive);
       footObj.root.position.set(state.foot.x, state.foot.y, state.foot.z);
-      footObj.root.rotation.order = 'YXZ';
-      footObj.root.rotation.set(gliding ? 0.24 : 0, state.foot.heading, 0);
+      footObj.root.rotation.order = 'YXZ'; footObj.root.rotation.set(gliding ? 0.24 : 0, state.foot.heading, 0);
       const sw = gliding ? 0.18 : Math.sin(state.foot.walkCycle) * (state.foot.speed > 1 ? 0.55 : 0);
       footObj.legL.rotation.x = sw; footObj.legR.rotation.x = gliding ? 0.32 : -sw;
       footObj.armL.rotation.x = gliding ? -2.55 : state.foot.pushAnim > 0.05 ? -1.05 : -sw * 0.7;
       footObj.armR.rotation.x = gliding ? -2.55 : state.foot.pushAnim > 0.05 ? -1.05 : sw * 0.7;
-      footObj.kiteWing.visible = gliding;
-      footObj.kiteFolded.visible = !gliding;
+      footObj.kiteWing.visible = gliding; footObj.kiteFolded.visible = !gliding;
       if (gliding) footObj.kiteWing.rotation.z = Math.sin(time * 3.5) * 0.06;
       const wHere = sampleWindAt(state.foot.x, state.foot.z, state.wind);
       footObj.scarf.rotation.set(-0.12, -(wHere.dirRad - state.foot.heading) * 0.18 + Math.sin(time * 6) * 0.15, Math.sin(time * 5) * 0.10);
@@ -233,8 +245,7 @@ export function buildSteppeWorld(container) {
 
     for (const p of dustPool) {
       if (p.life <= 0) continue;
-      p.life -= dt * 1.1;
-      if (p.life <= 0) p.mesh.visible = false;
+      if ((p.life -= dt * 1.1) <= 0) p.mesh.visible = false;
       else { p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.mesh.scale.multiplyScalar(1 + dt * 1.25); p.mesh.material.opacity = p.life * 0.48; }
     }
   }
@@ -244,23 +255,20 @@ export function buildSteppeWorld(container) {
     return items.map((it) => {
       v.set(it.x, it.y, it.z).project(camera);
       const sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
-      const inMinimap = sx > w - 210 && sy > h - 220;
-      return { ...it, sx, sy, visible: v.z > -1 && v.z < 1 && sx > 72 && sx < w - 72 && sy > 96 && sy < h - 145 && !inMinimap };
+      return { ...it, sx, sy, visible: v.z > -1 && v.z < 1 && sx > 72 && sx < w - 72 && sy > 96 && sy < h - 145 && !(sx > w - 210 && sy > h - 220) };
     });
   }
 
-  return { scene, camera, renderer, updateWorld, render: () => renderer.render(scene, camera), resize: () => { const w = container.clientWidth || 1280, h = container.clientHeight || 800; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }, projectCallouts };
+  return { scene, camera, renderer, setAtmosphere, updateWorld, render: () => renderer.render(scene, camera), resize: () => { const w = container.clientWidth || 1280, h = container.clientHeight || 800; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }, projectCallouts };
 }
 
 function buildLimpLeeBanners(parent) {
   const poleMat = new THREE.MeshStandardMaterial({ color: '#24364a', roughness: 0.9 });
   const clothMat = new THREE.MeshStandardMaterial({ color: '#456a92', side: THREE.DoubleSide, roughness: 0.88 });
   return [[108, 128], [142, 152], [176, 108]].map(([x, z]) => {
-    const y = getTerrainHeight(x, z);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 17, 6), poleMat);
+    const y = getTerrainHeight(x, z), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 17, 6), poleMat);
     pole.position.set(x, y + 8.5, z); parent.add(pole);
-    const flag = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.0), clothMat);
-    flag.position.set(x + 0.9, y + 14.5, z); flag.rotation.z = -1.32; parent.add(flag);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.0), clothMat); flag.position.set(x + 0.9, y + 14.5, z); flag.rotation.z = -1.32; parent.add(flag);
     return { pole, flag };
   });
 }
@@ -269,8 +277,7 @@ function buildSteppeGrass(scene) {
   const geo = new THREE.ConeGeometry(0.55, 2.8, 3); geo.translate(0, 1.4, 0);
   const items = [];
   for (let i = 0; i < 720; i++) {
-    const ang = i * 2.39996, rad = 20 + Math.sqrt(i / 720) * 430;
-    const x = Math.cos(ang) * rad - 45, z = Math.sin(ang) * rad - 15;
+    const ang = i * 2.39996, rad = 20 + Math.sqrt(i / 720) * 430, x = Math.cos(ang) * rad - 45, z = Math.sin(ang) * rad - 15;
     if (getRegionAt(x, z).id === 'salt_basin') continue;
     items.push({ x, y: getTerrainHeight(x, z) - 0.15, z, rotY: ang, phase: i * 0.37, scaleY: 0.72 + (i % 5) * 0.24 });
   }

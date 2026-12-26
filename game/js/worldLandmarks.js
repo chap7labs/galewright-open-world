@@ -18,8 +18,8 @@ export function buildHorizonMesas(scene, sandstoneTex) {
 }
 
 export function buildHighlandPines(scene) {
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#4c2e1c', roughness: 0.95 });
-  const crownMat = new THREE.MeshStandardMaterial({ color: '#274233', roughness: 0.90 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c3a22', roughness: 0.95 });
+  const crownMat = new THREE.MeshStandardMaterial({ color: '#2e824c', roughness: 0.84 });
   const pts = [];
   for (let i = 0; i < 42; i++) { const a = i * 2.1, r = 34 + (i % 8) * 20; pts.push([175 + Math.cos(a) * r, -185 + Math.sin(a) * r]); }
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; if (a > 2.0 && a < 3.0) continue; pts.push([75 + Math.cos(a) * (32 + (i % 3) * 11), -95 + Math.sin(a) * (32 + (i % 3) * 11)]); }
@@ -35,11 +35,11 @@ export function buildHighlandPines(scene) {
 }
 
 export function renderLandmarks(scene, tex) {
-  const brass = new THREE.MeshStandardMaterial({ color: '#e2a740', metalness: 0.68, roughness: 0.28 });
-  const darkB = new THREE.MeshStandardMaterial({ color: '#4d3015', metalness: 0.55, roughness: 0.42 });
-  const stone = new THREE.MeshStandardMaterial({ map: tex.sandstone, roughness: 0.88 });
-  const salt = new THREE.MeshStandardMaterial({ color: '#ede7dc', roughness: 0.68 });
-  const glass = new THREE.MeshStandardMaterial({ color: '#58d0e4', emissive: '#1e6e88', emissiveIntensity: 0.45, metalness: 0.48, roughness: 0.10 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#e6ad44', metalness: 0.66, roughness: 0.26 });
+  const darkB = new THREE.MeshStandardMaterial({ color: '#8a6236', metalness: 0.42, roughness: 0.48 });
+  const stone = new THREE.MeshStandardMaterial({ map: tex.sandstone, roughness: 0.86 });
+  const salt = new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.62 });
+  const glass = new THREE.MeshStandardMaterial({ color: '#86f0ff', emissive: '#38a6be', emissiveIntensity: 0.56, metalness: 0.42, roughness: 0.08 });
   const red = new THREE.MeshStandardMaterial({ color: '#c43628', side: THREE.DoubleSide, roughness: 0.72 });
 
   // 1. Great Red Arch + Spinning Brass Turbine Crown + Molten-Gold Wind-Cataracts
@@ -116,8 +116,8 @@ export function renderLandmarks(scene, tex) {
 
   const kG = mkG('signal_kiln');
   const hearth = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 7.6, 8.8, 9), stone); hearth.position.y = 4.2; hearth.castShadow = true; kG.add(hearth);
-  const embers = new THREE.Mesh(new THREE.SphereGeometry(2.8, 10, 10), new THREE.MeshBasicMaterial({ color: '#ffae38' })); embers.position.y = 8.6; kG.add(embers);
-  const kilnLight = new THREE.PointLight('#ff8b2e', 3.5, 60); kilnLight.position.set(0, 12, 0); kG.add(kilnLight);
+  const embers = new THREE.Mesh(new THREE.SphereGeometry(2.8, 10, 10), new THREE.MeshBasicMaterial({ color: '#ffba42' })); embers.position.y = 8.6; kG.add(embers);
+  const kilnLight = new THREE.PointLight('#ff922b', 5.5, 85); kilnLight.position.set(0, 12, 0); kG.add(kilnLight);
 
   // 5. Four Interactive Brass Wind-Vane Towers
   const towerVisuals = {};

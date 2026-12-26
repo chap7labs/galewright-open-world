@@ -10,9 +10,8 @@ const COMPASS_DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export function createGameUI(rootEl, callbacks) {
   rootEl.innerHTML = `<div id="hud-top-bar" class="top-strip">
-<div class="law-line"><span class="law-brand">GALEWRIGHT</span><span class="law-sep">·</span><div class="mode-group"><button type="button" class="m-chip" id="mode-skiff" data-mode="skiff">[1] SKIFF</button><button type="button" class="m-chip" id="mode-foot" data-mode="foot">[2] FOOT</button><button type="button" class="m-chip" id="mode-kite" data-mode="kite">[3] KITE</button></div><div class="res-group"><span class="res-lbl load">LOAD</span><div class="res-bar"><div class="res-fill load" id="ui-load-bar"></div></div><span class="res-val" id="ui-load-val">64%</span><span class="res-lbl stam">STAM</span><div class="res-bar"><div class="res-fill stam" id="ui-stam-bar"></div></div><span class="res-val" id="ui-stam-val">94%</span></div><span class="prog-line" id="ui-prog-line"></span></div>
-<div class="gauge-row"><span class="g-fast" id="ui-gauge-fast"></span><div class="split-bar"><div class="split-fast" id="ui-bar-fast"></div><div class="split-lee" id="ui-bar-lee"></div></div><span class="g-lee" id="ui-gauge-lee"></span><span class="g-clock" id="ui-race-clock"></span></div>
-<div class="compass-row"><span class="cmp-ticks" id="ui-compass-ticks"></span><span class="cmp-sep">|</span><span class="cmp-dists" id="ui-compass-dists"></span></div>
+<div class="law-line"><span class="law-brand">GALEWRIGHT</span><span class="law-sep">·</span><div class="mode-group"><button type="button" class="m-chip" id="mode-skiff" data-mode="skiff">[1] SKIFF</button><button type="button" class="m-chip" id="mode-foot" data-mode="foot">[2] FOOT</button><button type="button" class="m-chip" id="mode-kite" data-mode="kite">[3] KITE</button></div><div class="res-group"><span class="res-lbl load">LOAD</span><div class="res-bar"><div class="res-fill load" id="ui-load-bar"></div></div><span class="res-val" id="ui-load-val">64%</span><span class="res-lbl stam">STAM</span><div class="res-bar"><div class="res-fill stam" id="ui-stam-bar"></div></div><span class="res-val" id="ui-stam-val">94%</span></div><span class="prog-line" id="ui-prog-line">DAY 1/3 · LEAD +44s</span></div>
+<div class="compass-row"><span class="cmp-ticks" id="ui-compass-ticks"></span><span class="cmp-sep">|</span><span class="cmp-dists" id="ui-compass-dists"></span><span class="cmp-sep">|</span><span class="g-fast" id="ui-gauge-fast"></span><div class="split-bar"><div class="split-fast" id="ui-bar-fast"></div><div class="split-lee" id="ui-bar-lee"></div></div><span class="g-lee" id="ui-gauge-lee"></span></div>
 </div>
 <div id="world-callouts" class="callout-layer"></div>
 <div id="hud-bottom-left" class="parchment-panel forecast-panel"><div class="fc-head"><span>CAUSAL WIND TRADE-OFF · [E] REWRITES WORLD</span></div><div class="route-list" id="ui-route-list"></div></div>
@@ -29,7 +28,7 @@ export function createGameUI(rootEl, callbacks) {
   const elModeSkiff = q('#mode-skiff'), elModeFoot = q('#mode-foot'), elModeKite = q('#mode-kite');
   const elLoadBar = q('#ui-load-bar'), elLoadVal = q('#ui-load-val'), elStamBar = q('#ui-stam-bar'), elStamVal = q('#ui-stam-val');
   const elProg = q('#ui-prog-line'), elCmpTicks = q('#ui-compass-ticks'), elCmpDists = q('#ui-compass-dists');
-  const elGaugeFast = q('#ui-gauge-fast'), elGaugeLee = q('#ui-gauge-lee'), elBarFast = q('#ui-bar-fast'), elBarLee = q('#ui-bar-lee'), elClock = q('#ui-race-clock');
+  const elGaugeFast = q('#ui-gauge-fast'), elGaugeLee = q('#ui-gauge-lee'), elBarFast = q('#ui-bar-fast'), elBarLee = q('#ui-bar-lee');
   const elCallouts = q('#world-callouts'), elRoutes = q('#ui-route-list');
   const elShift = q('#banner-wind-shift'), elPrompt = q('#prompt-interact'), elToast = q('#toast-discovery'), elHazard = q('#banner-lee-hazard');
   const elAtlasModal = q('#modal-atlas'), elAtlasSub = q('#atlas-sub-line'), elCorridors = q('#atlas-corridors');
@@ -43,8 +42,6 @@ export function createGameUI(rootEl, callbacks) {
 
   function update(state, projectedCallouts = [], forceShiftBanner = false) {
     const arch = state.wind.regions.red_arch, salt = state.wind.regions.salt_basin;
-    const mm = String(Math.floor(state.task.raceClockSec / 60)).padStart(2, '0');
-    const ss = String(Math.floor(state.task.raceClockSec % 60)).padStart(2, '0');
     const mode = state.foot.active ? (state.foot.kiteActive ? 'kite' : 'foot') : 'skiff';
 
     elModeSkiff.className = `m-chip ${mode === 'skiff' ? 'active skiff' : ''}`;
@@ -57,11 +54,10 @@ export function createGameUI(rootEl, callbacks) {
 
     const towersDone = Math.max(state.wind.shiftedTowerIds?.length ?? 0, Object.values(state.wind.towerNotches).filter((n) => n !== 0).length);
     const relicsDone = state.discovery.discoveredIds.length, contractsDone = state.task.completedIds.length;
-    elProg.textContent = `DAY ${state.task.day ?? 1}/${state.task.maxDays ?? 3} · TOWERS ${towersDone}/4 · RELICS ${relicsDone}/${DISCOVERIES.length} · CONTRACTS ${contractsDone}/${TASKS.length} · LEAD +${state.task.leadSec ?? 44}s vs VEX`;
+    elProg.textContent = `DAY ${state.task.day ?? 1}/${state.task.maxDays ?? 3} · LEAD +${state.task.leadSec ?? 44}s`;
 
-    elGaugeFast.textContent = `RED ARCH FAST LANE ${arch.kt} KT`;
-    elGaugeLee.textContent = `SALT BASIN LEE ${salt.kt} KT`;
-    elClock.textContent = `RACE ${mm}:${ss}`;
+    elGaugeFast.textContent = `${arch.kt} KT`;
+    elGaugeLee.textContent = `${salt.kt} KT`;
     const fastPct = Math.round((arch.kt / (arch.kt + salt.kt)) * 100);
     elBarFast.style.width = `${fastPct}%`; elBarLee.style.width = `${100 - fastPct}%`;
 
@@ -71,7 +67,7 @@ export function createGameUI(rootEl, callbacks) {
 
     const px = state.player.x, pz = state.player.z;
     const dist = (p) => Math.round(Math.hypot(p.x - px, p.z - pz));
-    elCmpDists.textContent = `◆ Great Red Arch ${dist(getLandmarkById('great_red_arch'))}m · Glass Citadel ${dist(getLandmarkById('glass_citadel'))}m · Tower #4 ${dist(getTowerById('tower_4'))}m · Kiln #4 ${dist(getLandmarkById('signal_kiln'))}m`;
+    elCmpDists.textContent = `◆ Red Arch ${dist(getLandmarkById('great_red_arch'))}m · Citadel ${dist(getLandmarkById('glass_citadel'))}m`;
 
     const routes = computeRouteChoices(state.wind, state.discovery, px, pz, state.foot.active, state.rival);
     elRoutes.innerHTML = routes.map((r, i) => `<button type="button" class="route-opt ${state.task.selectedRouteIndex === i ? 'selected' : ''}" data-idx="${i}" style="--acc:${r.accent}"><span class="route-key">${r.key}</span><span class="route-main"><strong>${r.title}</strong></span><span class="route-metric">${r.metric}</span></button>`).join('');
@@ -103,7 +99,7 @@ export function createGameUI(rootEl, callbacks) {
 
     if (showLeeHazard) {
       elHazard.classList.remove('hidden');
-      elHazard.style.top = showToast ? '110px' : '82px';
+      elHazard.style.top = showToast ? '94px' : '64px';
       elHazard.innerHTML = `⚠ <b>LEE HAZARD</b> · SKIFF STRANDED AT ${Math.round(state.skiff.localWindKt)} KT — CONTINUE ON FOOT OR SHIFT TOWER`;
     } else elHazard.classList.add('hidden');
 

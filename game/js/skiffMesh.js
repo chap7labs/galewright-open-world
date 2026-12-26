@@ -27,7 +27,7 @@ export function buildExplorerModel(parent) {
   root.add(legL, legR, armL, armR);
 
   // Brass-ribbed Wind-Kite: folded pack-spars (on foot) + deployed delta canopy ([G] KITE)
-  const wingMat = new THREE.MeshStandardMaterial({ color: '#f0a638', emissive: '#6e3208', emissiveIntensity: 0.22, side: THREE.DoubleSide, roughness: 0.52 });
+  const wingMat = new THREE.MeshStandardMaterial({ color: '#ffc848', emissive: '#b85a10', emissiveIntensity: 0.34, side: THREE.DoubleSide, roughness: 0.44 });
   const kiteFolded = new THREE.Group(); kiteFolded.position.set(0, 2.7, -0.78);
   for (const s of [-1, 1]) {
     const spar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.6, 6), brassMat);
@@ -36,10 +36,10 @@ export function buildExplorerModel(parent) {
   const furled = new THREE.Mesh(new THREE.ConeGeometry(0.26, 2.1, 7), wingMat); furled.position.set(0, 0.45, -0.10); kiteFolded.add(furled);
   root.add(kiteFolded);
 
-  const kiteWing = new THREE.Group(); kiteWing.position.set(0, 4.45, 0.05); kiteWing.visible = false;
-  const wShape = new THREE.Shape(); wShape.moveTo(0, 1.35); wShape.lineTo(2.65, -0.85); wShape.lineTo(0, -0.25); wShape.lineTo(-2.65, -0.85); wShape.closePath();
-  const wingGeo = new THREE.ShapeGeometry(wShape); wingGeo.rotateX(-Math.PI / 2 + 0.14);
-  const wingMesh = new THREE.Mesh(wingGeo, wingMat); wingMesh.castShadow = true; kiteWing.add(wingMesh);
+  const kiteWing = new THREE.Group(); kiteWing.position.set(0, 4.65, 0.15); kiteWing.rotation.x = 0.42; kiteWing.scale.setScalar(1.48); kiteWing.visible = false;
+  const wShape = new THREE.Shape(); wShape.moveTo(0, 1.45); wShape.lineTo(2.85, -0.95); wShape.lineTo(0, -0.20); wShape.lineTo(-2.85, -0.95); wShape.closePath();
+  const wingGeo = new THREE.ExtrudeGeometry(wShape, { depth: 0.12, bevelEnabled: false }); wingGeo.rotateX(-Math.PI / 2);
+  const wingMesh = new THREE.Mesh(wingGeo, new THREE.MeshStandardMaterial({ color: '#ff9e2c', emissive: '#a83410', emissiveIntensity: 0.36, roughness: 0.42 })); wingMesh.castShadow = true; kiteWing.add(wingMesh);
   for (const s of [-1, 1]) {
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), brassMat);
     rib.rotation.set(0, s * 0.68, Math.PI / 2); rib.position.set(s * 1.25, 0.05, -0.15); kiteWing.add(rib);

@@ -90,21 +90,31 @@ export function buildTerrainMesh(textures) {
   actx.fillStyle = ag; actx.fillRect(0, 0, 128, 128);
   const saltPan = new THREE.Mesh(
     new THREE.CircleGeometry(176, 56),
-    new THREE.MeshStandardMaterial({ map: textures.saltMirror, alphaMap: new THREE.CanvasTexture(ac), color: '#a8cbe0', roughness: 0.16, metalness: 0.42, transparent: true, opacity: 0.92 })
+    new THREE.MeshStandardMaterial({ map: textures.saltMirror, alphaMap: new THREE.CanvasTexture(ac), color: '#68d4ee', emissive: '#165874', emissiveIntensity: 0.28, roughness: 0.14, metalness: 0.38, transparent: true, opacity: 0.95 })
   );
   saltPan.rotation.x = -Math.PI / 2; saltPan.position.set(195, -2.55, 125); saltPan.receiveShadow = true;
 
-  function updateTint(windState) {
+  function updateTint(windState, preset = 'sunset') {
     const saltLee = windState.regions.salt_basin.status === 'lee_zone', archFast = windState.regions.red_arch.status === 'fast_lane';
-    const attr = geo.attributes.color, cLee = new THREE.Color('#34587e'), cFast = new THREE.Color('#ffaa3b');
+    const attr = geo.attributes.color, cLee = new THREE.Color(preset === 'saltTwilight' ? '#70c4e2' : '#408cb8'), cFast = new THREE.Color('#ffaa3b');
+    const cAlp = new THREE.Color('#7ca85c'), cLime = new THREE.Color('#e6cd9c'), cCool = new THREE.Color('#6a8fb0');
     for (let i = 0; i < attr.count; i++) {
       let r = baseCols[i * 3], g = baseCols[i * 3 + 1], b = baseCols[i * 3 + 2];
+      if (preset === 'alpineDay') {
+        const gK = (1 - saltWeights[i]) * (1 - archWeights[i] * 0.72) * 0.48;
+        r = r * (1 - gK) + cAlp.r * gK; g = g * (1 - gK) + cAlp.g * gK; b = b * (1 - gK) + cAlp.b * gK;
+        r = r * 0.82 + cLime.r * 0.18; g = g * 0.82 + cLime.g * 0.18; b = b * 0.82 + cLime.b * 0.18;
+      } else if (preset === 'saltTwilight') {
+        const sK = 0.34 + saltWeights[i] * 0.36;
+        r = r * (1 - sK) + cCool.r * sK; g = g * (1 - sK) + cCool.g * sK; b = b * (1 - sK) + cCool.b * sK;
+      }
       if (saltLee && saltWeights[i] > 0.04) { const k = saltWeights[i] * 0.56; r = r * (1 - k) + cLee.r * k; g = g * (1 - k) + cLee.g * k; b = b * (1 - k) + cLee.b * k; }
-      if (archFast && archWeights[i] > 0.08) { const k = archWeights[i] * 0.16; r = r * (1 - k) + cFast.r * k; g = g * (1 - k) + cFast.g * k; b = b * (1 - k) + cFast.b * k; }
+      if (archFast && archWeights[i] > 0.08 && preset !== 'saltTwilight') { const k = archWeights[i] * 0.16; r = r * (1 - k) + cFast.r * k; g = g * (1 - k) + cFast.g * k; b = b * (1 - k) + cFast.b * k; }
       attr.setXYZ(i, r, g, b);
     }
     attr.needsUpdate = true;
-    saltPan.material.color.set(saltLee ? '#7da6cc' : '#dcebf4');
+    saltPan.material.color.set(preset === 'saltTwilight' ? '#b8f0ff' : saltLee ? '#62cbe8' : '#bce8f6');
+    saltPan.material.emissiveIntensity = preset === 'saltTwilight' ? 0.36 : 0.24;
   }
   return { mesh, saltPan, updateTint };
 }
